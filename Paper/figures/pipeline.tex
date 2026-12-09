@@ -23,83 +23,83 @@
 
 % --- Stage 1: Isolated Recording ---
 \node[box, fill=teal!7, draw=teal!60!black, minimum width=34mm] (expert) {
-    \textbf{Simulated Expert}\\
-    \scriptsize GPT-5.4 + Onboarding\\
-    \scriptsize (Private Scratchpad)
+    \textbf{Experienced Buyer}\\
+    \scriptsize GPT-5.4 + Onboarding Brief\\
+    \scriptsize (Private Notes Hidden)
 };
 \node[box, below=4mm of expert, minimum width=34mm] (desk) {
-    \textbf{Alder House Desk}\\
-    \scriptsize Chromium / SQLite\\
-    \scriptsize \texttt{<main>}-Only Capture
+    \textbf{Alder House Browser}\\
+    \scriptsize Real Chromium Workplace\\
+    \scriptsize Workspace-Only Capture
 };
 \node[tier, below=4mm of desk, fill=blue!5, draw=blue!45!black] (pub) {
-    \textbf{Tier 1 (Public):} \texttt{events.jsonl}
+    \textbf{Public:} Clicks \& Screens
 };
 \node[tier, below=2mm of pub, fill=orange!12!white, draw=orange!60!black] (priv) {
-    \textbf{Tier 2 (Private):} \texttt{briefing}
+    \textbf{Private:} Buyer Brief
 };
 \node[tier, below=2mm of priv, fill=red!6, draw=red!50!black] (evaltier) {
-    \textbf{Tier 3 (Eval):} \texttt{evaluator.json}
+    \textbf{Hidden:} Grader \& Splits
 };
 
 % --- Stage 2: Causal Replay & Selective Observer ---
 \node[box, right=10mm of expert, yshift=-6mm, minimum width=38mm, fill=blue!5, draw=blue!55!black] (obs) {
-    \textbf{Causal Replay Observer}\\
-    \scriptsize Prefix $C_{<t} \to a_t$ revealed\\
-    \scriptsize Study 1: $S_{\text{hyp}}$ / Study 2: 4 Policies\\
-    \scriptsize 0--3 Qs, Answer-Blind
+    \textbf{QUILL Replay Observer}\\
+    \scriptsize Watches clicks step by step\\
+    \scriptsize Picks 0--3 key ``why'' moments\\
+    \scriptsize Never sees answers or future
 };
 \node[box, below=6mm of obs, minimum width=38mm] (fmt) {
-    \textbf{Shared Pre-Action Formatter}\\
-    \scriptsize $\le 40$-word note + Sanitizer\\
-    \scriptsize \texttt{detectPostActionLeaks()}
+    \textbf{Shared Note Formatter}\\
+    \scriptsize $\le 40$-word pre-action rationale\\
+    \scriptsize Strips IDs \& checks leaks
 };
 
 % --- Stage 3: Matched 3-Arm SFT ---
 \node[armA, right=11mm of obs, yshift=9mm] (a) {
-    \textbf{Arm A: Action Imitation}\\
-    \scriptsize Target: \texttt{\{control, value\}}
+    \textbf{Arm A: Clicks Only}\\
+    \scriptsize Learns actions without notes
 };
 \node[armB, below=3.5mm of a] (b) {
-    \textbf{Arm B: Trace Recon.}\\
-    \scriptsize Public $C_{\le t} + q^* \to$ note + act
+    \textbf{Arm B: Guessed Rationales}\\
+    \scriptsize Reconstructs ``why'' from clicks
 };
 \node[armC, below=3.5mm of b] (c) {
-    \textbf{Arm C: Replay Interview}\\
-    \scriptsize $C_{\le t} + \text{brief} + q^* \to$ note + act
+    \textbf{Arm C: QUILL Interview}\\
+    \scriptsize Buyer explains ``why'' + action
 };
 \node[box, below=4mm of c, minimum width=36mm, fill=black!4, font=\sffamily\scriptsize] (lora) {
-    \textbf{Matched LoRA SFT (\texttt{Qwen3.5-4B})}\\
-    Identical prompts, \texttt{per\_token} loss,\\
-    rank 16, 2--3 epochs, seeds $\{42, 137\}$
+    \textbf{Small Student (\texttt{Qwen3.5-4B})}\\
+    Identical inputs \& actions,\\
+    LoRA fine-tuning (2 seeds)
 };
 
 % --- Stage 4: Independent Evaluation ---
 \node[box, right=10mm of b, yshift=-1mm, minimum width=35mm, fill=teal!6, draw=teal!60!black] (eval) {
     \textbf{Independent Student}\\
-    \scriptsize Zero expert, notes, or brief\\
-    \scriptsize Greedy $T{=}0$, free-decode, $\le 40$ steps
+    \scriptsize Works alone on new hotels\\
+    \scriptsize No expert, brief, or hints
 };
 \node[box, below=5mm of eval, minimum width=35mm] (test) {
-    \textbf{Locked Unseen Eval}\\
-    \scriptsize 60-Family (180-Case) Test\\
-    \scriptsize + 30-Case Live Chrome\\
-    \scriptsize Paired McNemar \& 95\% CI
+    \textbf{Locked Unseen Test}\\
+    \scriptsize 180 Unseen Cases (60 Families)\\
+    \scriptsize + 90 Live Chrome Runs\\
+    \scriptsize Paired Statistical Tests
 };
 
 % --- Stage background boxes ---
 \begin{scope}[on background layer]
-    \node[stage=black!2, fit=(expert)(desk)(pub)(priv)(evaltier), label={[font=\sffamily\scriptsize\bfseries]above:Stage 1: Isolated Recording}] (s1) {};
-    \node[stage=blue!2, fit=(obs)(fmt), label={[font=\sffamily\scriptsize\bfseries]above:Stage 2: Selective Replay}] (s2) {};
-    \node[stage=teal!2, fit=(a)(b)(c)(lora), label={[font=\sffamily\scriptsize\bfseries]above:Stage 3: Matched Arms \& LoRA}] (s3) {};
-    \node[stage=black!2, fit=(eval)(test), label={[font=\sffamily\scriptsize\bfseries]above:Stage 4: Independent Eval}] (s4) {};
+    \node[stage=black!2, fit=(expert)(desk)(pub)(priv)(evaltier), label={[font=\sffamily\scriptsize\bfseries]above:1. Record Work}] (s1) {};
+    \node[stage=blue!2, fit=(obs)(fmt), label={[font=\sffamily\scriptsize\bfseries]above:2. Selective Replay}] (s2) {};
+    \node[stage=teal!2, fit=(a)(b)(c)(lora), label={[font=\sffamily\scriptsize\bfseries]above:3. Matched Training}] (s3) {};
+    \node[stage=black!2, fit=(eval)(test), label={[font=\sffamily\scriptsize\bfseries]above:4. Solo Testing}] (s4) {};
 \end{scope}
 
 % --- Arrows ---
 \draw[arr] (expert) -- (desk);
 \draw[arr] (desk) -- (pub);
 \draw[arr] (pub.east) -- ++(4mm,0) |- (obs.west);
-\draw[arr] (obs) -- node[right, font=\sffamily\scriptsize] {$(t, q^*)$} (fmt);
+\draw[arr] (obs) -- node[right, font=\sffamily\scriptsize] {0--3 Qs} (fmt);
 \draw[arr] (obs.east) -- ++(4.5mm,0) |- (a.west);
 \draw[arr] (fmt.east) -- ++(4.5mm,0) |- (b.west);
 \draw[arr] (fmt.east) -- ++(4.5mm,0) |- ([yshift=1.5mm]c.west);
@@ -107,7 +107,7 @@
 % Dashed teal arrow routed cleanly BELOW Stage 2 (zero box overlap!)
 \coordinate (privRouteY) at ([yshift=-8mm]s2.south);
 \coordinate (cEntryX) at ([xshift=-4.5mm]c.west);
-\draw[darr] (priv.east) -- ++(4mm,0) |- (privRouteY) -- node[below, font=\sffamily\scriptsize, text=teal!65!black] {sanitized onboarding brief (Arm C only)} (privRouteY -| cEntryX) |- ([yshift=-2mm]c.west);
+\draw[darr] (priv.east) -- ++(4mm,0) |- (privRouteY) -- node[below, font=\sffamily\scriptsize, text=teal!65!black] {buyer's tacit context (Arm C only)} (privRouteY -| cEntryX) |- ([yshift=-2mm]c.west);
 
 \draw[arr] (a.east) -- ++(4mm,0) |- ([yshift=2mm]eval.west);
 \draw[arr] (b.east) -- (eval.west);
@@ -116,6 +116,6 @@
 
 \end{tikzpicture}%
 }
-\caption{\textbf{The QUILL selective replay interviewing pipeline.} \emph{Stage~1:} A demonstrator completes tasks in Chromium under three-tier public/private/evaluator isolation. \emph{Stage~2:} An answer-blind observer replays only the causal public prefix $C_{<t}$, selects 0--3 probes $(t, q^*)$ via Study~1's hypothesis-discrimination scorer or Study~2's four policies, and formats answers through a shared pre-action leak-checked sanitizer. \emph{Stage~3:} Matched LoRA datasets share byte-for-byte identical inputs and actions; only Arm~C accesses the sanitized brief to answer $q^*$. \emph{Stage~4:} Fine-tuned \texttt{Qwen/Qwen3.5-4B} students run independently under symmetric greedy free-decode on 60 locked unseen families (180 cases).}
+\caption{\textbf{Overview of QUILL.} \emph{(1)~Record Work:} An experienced buyer completes tasks in a real browser while keeping public clicks, private tacit context, and hidden grades strictly separate. \emph{(2)~Selective Replay:} An observer replays only the public clicks step by step and picks 0--3 moments to ask ``why.'' \emph{(3)~Matched Training:} All three training arms see identical screens and actions; only Arm~C gets the buyer's real explanation. \emph{(4)~Solo Testing:} The fine-tuned 4B student operates completely alone on 180 unseen tasks.}
 \label{fig:pipeline}
 \end{figure}

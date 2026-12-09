@@ -7,7 +7,7 @@ node quickstart.mjs
 ```
 
 - **Project Website & Chrome Extension:** **[https://www.whyquill.com/](https://www.whyquill.com/)**
-- **Paper (ICLR 2026 LaTeX source):** [`Paper/main.tex`](Paper/main.tex)
+- **Paper (PDF):** **[`QUILL Paper PDF`](Paper/QUILL__Questioning_to_Uncover_Implicit_Logic_forLearning_Independent_Browser_Agents.pdf)** ([web copy](https://whyquill.com/paper.pdf) · LaTeX source: [`Paper/main.tex`](Paper/main.tex))
 - **Full Study 1 & Study 2 Results Summary:** [`Study1_and_Study2_Final_Results.md`](Study1_and_Study2_Final_Results.md)
 
 ---

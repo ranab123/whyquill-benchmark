@@ -1,5 +1,5 @@
 \documentclass{article} % For LaTeX2e
-% Official ICLR conference style (upload iclr2026_conference.sty and
+% ICLR-style preprint layout (upload iclr2026_conference.sty and
 % iclr2026_conference.bst alongside this file in Overleaf).
 \usepackage{iclr2026_conference,times}
 
@@ -17,440 +17,436 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
 
-\title{Learning from Work by Asking Why:\\Selective Replay Interviews for Independent Procurement Agents}
+\title{QUILL: Questioning to Uncover Implicit Logic for\\Learning Independent Browser Agents}
 
-% Non-anonymous solo-author ICLR submission format.
 \iclrfinalcopy
 
 \author{
 Rana Banankhah \\
 Department of Computer Science, Stanford University \\
-\texttt{rbanankh@stanford.edu}
+\texttt{ranab@stanford.edu}
 }
 
 \begin{document}
 
 \maketitle
+\lhead{Preprint.}
 
 \begin{abstract}
-Enterprise browser agents trained solely by action imitation struggle on knowledge work where identical clicks can stem from competing operational rules. Even when post-hoc reasoning traces are reconstructed from public demonstrations, silent recordings omit tacit organizational judgment---such as when an incumbent's finish match overrides a cheaper quote, when sister-property stock is uncommitted during a shuttle window, or why a signed local memo cannot override pending central approval. We investigate whether \emph{selective replay interviewing}---having a causal observer ask a demonstrator 0--3 targeted questions during replay of an immutable browser trajectory---improves an \emph{independent} smaller student agent (\texttt{Qwen/Qwen3.5-4B}) fine-tuned via LoRA, when no expert, interview transcript, or private policy is available at test time. We introduce \textbf{Alder House}, a leak-free local browser benchmark spanning three procurement workflows (delivery disruption, supplier selection, and purchase approval exceptions) with three-tier public/expert-private/evaluator isolation, four strictly disjoint splits (288 generated cases, zero entity overlap, three held-out compositional combinations), and an exact-DOM-equivalent simulator verified at 100.0\% byte-for-byte parity across 90 live headless Chromium episodes (1,626/1,626 steps; 30/30 exact pass and step agreement).
+When AI agents learn workplace tasks solely by imitating clicks, they often learn \emph{what} an expert did without learning \emph{why}. In corporate procurement, a senior buyer might choose a more expensive vendor over a cheaper one, or borrow stock from a sister hotel instead of paying rush freight; from clicks alone, a passive observer cannot tell which unwritten rule governed the choice or what change would flip it. Asking workers to narrate every click is unrealistic, while guessing post-hoc explanations from silent recordings can fabricate misleading rules.
 
-In \textbf{Study~1}, across four empirical evaluations on 24 and 72 balanced GPT-5.4 demonstrations, selectively elicited expert rationales (\textbf{Arm~C}) decisively outperform trace-only reconstructed rationales (\textbf{Arm~B}) in every regime: \textbf{+50.0\,pp} in an inference-time direct-note diagnostic on 36 unseen Dev cases (80.6\% vs.\ 30.6\%, and +30.6\,pp over no-note 50.0\%), \textbf{+13.9\,pp} in low-data 24-trace LoRA SFT on the locked 180-case Sealed Test (82.2\% vs.\ 68.3\%, $p=0.000157$, while surpassing action-only \textbf{Arm~A} at 77.2\% by +5.0\,pp), \textbf{+6.9\,pp} at 72-trace scale across two seeds (79.2\% vs.\ 72.2\%, 95\% CI [+2.5, +11.7], 15W/0L on delivery disruption), and \textbf{+20.6\,pp} in a dense-CoT ablation ($p < 10^{-11}$). Meanwhile, trace-only reconstruction actively degrades SFT relative to action imitation ($-8.9$ to $-9.7$\,pp). At 72 demos, however, Arm~A catches up overall (81.9\% vs.\ 79.2\% Arm~C; Arm~C retains +9.2\,pp evidence completeness and leads on held-out \texttt{inferable} and \texttt{expert\_dependent} slices), revealing a sharp SFT CoT-formatting dilemma: sparse notes (21\% of steps) are suppressed under greedy free-decode (0\% emitted), whereas padding routine steps with deterministic boilerplate cues restores 100\% note emission but induces an autoregressive browsing loop (55--83\% timeouts). In \textbf{Study~2}, comparing four distinct questioning policies on the frozen 24-trace corpus across 1,440 locked Sealed Test episodes (pairwise asked-step Jaccard $0.048\text{--}0.374$), \textbf{uncertainty-driven} interviewing (\textbf{73.6\%}, 53 questions, 0 timeouts) significantly beats \textbf{transfer} (67.8\%, 37 questions; $p=0.017$), \textbf{expertise/CDM} (60.8\%, 51 questions; $p=1.1\times 10^{-5}$), and Study~1's \textbf{hypothesis-discrimination} policy (60.3\%, 72 questions; \textbf{+13.3\,pp}, $p=7\times 10^{-6}$), demonstrating that \emph{when} an observer asks matters as much as \emph{whom} it asks.
+We introduce \textbf{QUILL} (\emph{Questioning to Uncover Implicit Logic for Learning}), a selective replay interviewing framework that watches a recorded browser session step by step, pauses at just 0--3 pivotal moments to ask short ``why'' questions, and turns the answers into concise training rationales for a small, standalone student agent (\texttt{Qwen/Qwen3.5-4B}) that must later work completely alone. To test QUILL rigorously, we build \textbf{Alder House}, a leak-free procurement benchmark spanning three everyday workflows (delivery disruptions, supplier selection, and approval exceptions), 288 completely non-overlapping tasks with counterfactual switches, and a fast simulator matched byte-for-byte to live Chromium across 90 real browser runs (1,626/1,626 steps).
+
+Across 4,140 locked test episodes, two controlled studies yield three clear findings. First (\textbf{Study~1}), real expert answers (\textbf{Arm~C}) outperform explanations guessed from clicks (\textbf{Arm~B}) in all four regimes we tested---including a +13.9-point gain in low-data fine-tuning (82.2\% vs.\ 68.3\%, $p=0.0002$; also beating clicks-only \textbf{Arm~A} at 77.2\%) and +6.9 points at $3\times$ scale (79.2\% vs.\ 72.2\%)---while guessed explanations actually \emph{hurt} performance relative to clicks alone ($-8.9$ to $-9.7$ points). Second, scaling to 72 demonstrations exposes a core formatting dilemma for standard fine-tuning: clicks-only catches up overall (81.9\% vs.\ 79.2\% Arm~C, though Arm~C checks evidence 9.2 points more reliably and leads on unseen rule combinations) because sparse notes are skipped at test time (0\% emitted), whereas padding routine clicks with generic notes causes browsing loops. Third (\textbf{Study~2}), comparing four strategies for choosing \emph{when} to ask on the same 24 recordings shows that asking at moments of high \textbf{uncertainty} (73.6\%, 53 questions, 0 timeouts) significantly beats \textbf{transfer}-based selection (67.8\%, 37 questions; $p=0.017$), \textbf{critical-decision expertise} (60.8\%; $p=1.1\times 10^{-5}$), and Study~1's \textbf{rule-pair} baseline (60.3\%, 72 questions; +13.3 points, $p=7\times 10^{-6}$). Knowing \emph{when} to ask matters as much as capturing real answers.
 \end{abstract}
 
 % =============================================================================
 \section{Introduction}
 % =============================================================================
 
-Deploying autonomous browser agents in real enterprise workflows exposes a fundamental supervision gap. In knowledge work such as corporate procurement, a recorded demonstration shows \emph{what} an experienced buyer clicked---opening a shipping acknowledgment, checking an inventory ledger, or routing an approval---but rarely reveals \emph{why} that record governed the decision or \emph{what condition} would reverse it. An agent trained purely via behavioral cloning (\textbf{Arm~A}) can reproduce surface navigation while failing on minimal counterfactual changes: expediting freight when free sister-property stock is available, switching to a cheaper supplier whose finish clashes with retained room furniture, or releasing funds on a pending amendment because the dollar budget looks sufficient.
+Imagine watching a senior hotel buyer order replacement lounge chairs. She opens two supplier quotes, checks a room-renovation memo, and recommends a vendor that costs \$25 more per chair. From her clicks alone, an AI agent cannot tell \emph{why} she rejected the cheaper bid. Does this hotel chain always prefer its existing supplier? Or did she only pay extra because half the old chairs are staying in the room and the wood finish must match? The next time a room is being fully cleared out, an agent trained only on clicks (\textbf{Arm~A}) makes the wrong call.
 
-A natural alternative is to synthesize retrospective chain-of-thought explanations directly from the recorded trajectory (\textbf{Arm~B}), as explored in trace-reconstruction methods \citep{webcot2025}. Yet reconstruction from public clicks alone cannot reliably disambiguate competing rules that agree on the observed episode. When a buyer recommends the incumbent supplier who happens to be both familiar and finish-matched, a passive observer watching the recording cannot tell whether the buyer prefers incumbents unconditionally or only during partial room refreshes. Conversely, asking experts to narrate every step of their daily work is prohibitively intrusive and conflates routine clicks with consequential judgments.
+A popular fix is to let a large language model watch the silent recording afterward and guess the reasoning behind each step (\textbf{Arm~B}; \citealp{webcot2025}). Yet guessing from clicks faces a fundamental ambiguity: when multiple plausible rules agree on the recorded episode, a passive observer cannot know which rule the expert actually followed. Asking human specialists to narrate every single click of a 20-step workflow is equally impractical---it slows down real work and buries critical judgments under routine navigation.
 
-We study a practical middle ground: \textbf{selective replay interviewing} (\textbf{Arm~C}; Figure~\ref{fig:pipeline}). An immutable browser recording is captured once under strict public/private isolation. During causal replay, an observer watches the public event stream step by step, identifies high-value decision and information-seeking moments, and asks the demonstrator at most 0--3 targeted questions per episode---without updating its question selector on prior answers so that the exact same questions can be posed to a trace-only reconstructor. Answers are converted by a shared, leak-audited formatter into concise ($\le 40$-word) strictly pre-action decision notes and used to fine-tune a small, independent student model (\texttt{Qwen/Qwen3.5-4B}) via matched LoRA supervised fine-tuning (SFT) \citep{hu2022lora}. At deployment, the student operates alone in the browser with no teacher, interview history, or private onboarding brief.
+We study a practical middle ground: \textbf{QUILL} (\emph{Questioning to Uncover Implicit Logic for Learning}), a selective replay interviewing framework (Figure~\ref{fig:pipeline}). An expert's browser session is recorded once under strict privacy isolation. During step-by-step replay, an observer sees only what was visible up to that click, picks at most \textbf{0--3 high-leverage moments} per task, and asks the expert a concise ``why'' question. Answers are cleaned into short ($\le 40$-word) decision notes that contain zero future information and used to fine-tune a compact student model (\texttt{Qwen/Qwen3.5-4B}; \citealp{hu2022lora}). At test time, the student works completely alone in the browser---no expert, no notes, and no private company guide.
 
-We answer two coupled research questions on the same frozen browser recordings:
-\begin{itemize}
-    \item \textbf{Study~1 (Value of Expert Interviewing):} Given identical recorded browser demonstrations and identical selected questions, does LoRA fine-tuning a smaller student on selectively elicited expert explanations (Arm~C) improve independent procurement decisions over trace-only reconstruction (Arm~B) and action imitation (Arm~A) across data scales (24 vs.\ 72 demos) and CoT supervision formats (sparse vs.\ boilerplate-filled dense CoT)?
-    \item \textbf{Study~2 (Value of Question Selection):} Holding the 24 frozen demonstrations, 0--3 question budget, expert elicitation, and student LoRA SFT fixed, how strongly does the \emph{questioning policy}---comparing \texttt{hypothesis\_discrimination}, calibrated \texttt{uncertainty}, Critical Decision Method (\texttt{expertise}), and practice-bank \texttt{transfer}---affect downstream student generalization?
-\end{itemize}
+We ask two focused research questions using the exact same frozen browser recordings:
+\begin{enumerate}
+    \item \textbf{Study~1 (Does asking beat guessing or copying clicks?):} Given the exact same demonstrations and questions, does fine-tuning a small student on real expert answers (\textbf{Arm~C}) beat explanations guessed from clicks (\textbf{Arm~B}) and clicks-only imitation (\textbf{Arm~A}) across data scales (24 vs.\ 72 demos) and reasoning formats (sparse vs.\ dense notes)?
+    \item \textbf{Study~2 (When should an observer ask?):} Holding the demonstrations, 0--3 question budget, and student training fixed, how much does the \emph{questioning strategy}---comparing rule-pair discrimination, observer uncertainty, critical-decision expertise, and practice-bank transfer---change how well the student generalizes to unseen tasks?
+\end{enumerate}
 
 Our contributions are fourfold:
-\begin{enumerate}
-    \item \textbf{Alder House Benchmark, Leak-Free Recorder \& Chrome-Exact Simulator (\S\ref{sec:env}):} A local SQLite/Chromium purchasing desk across three workflows---Delivery Disruption (\texttt{D}), Supplier Selection (\texttt{S1}), and Purchase Approval Exceptions (\texttt{A1})---enforcing three-tier public/expert-private/evaluator separation, atomic pre-action DOM capture, four mechanically audited disjoint splits (288 generated cases, three held-out compositional combinations), and an exact-DOM-equivalent simulator verified at \textbf{100.0\% byte-for-byte parity} across 90 live headless Chromium episodes (1,626/1,626 steps; 30/30 exact Arm~A pass and step agreement).
-    \item \textbf{Causal Selective Replay Observer \& Matched Multi-Arm Pipeline (\S\ref{sec:methods}):} Four answer-blind questioning policies built over a shared causal Task Model tracker, paired with an automated pre-action leak detector, shared sanitizer, and cross-arm verification suite ensuring byte-for-byte identical prompts and action labels across arms and policies.
-    \item \textbf{Study~1 Findings Across Scale \& CoT Formats (\S\ref{sec:study1-results}):} Across 2,700+ locked Sealed Test episodes and a 36-case Dev diagnostic, \textbf{Arm~C beats Arm~B in 4/4 regimes} (+50.0\,pp diagnostic, +13.9\,pp at 24 traces [$p=0.000157$], +6.9\,pp at 72 traces [15W/0L on \texttt{D}], +20.6\,pp under dense CoT [$p<10^{-11}$]), while trace-only reconstruction harms SFT ($-8.9$ to $-9.7$\,pp vs.\ Arm~A). Arm~C surpasses Arm~A at 24 demos (+5.0\,pp) and on held-out \texttt{inferable}/\texttt{expert\_dependent} slices at 72 demos, while exposing a fundamental \textbf{sparse-suppression vs.\ boilerplate-attractor dilemma} in multi-step agent SFT.
-    \item \textbf{Study~2 Questioning-Policy Findings (\S\ref{sec:study2-results}):} Across 1,440 locked Sealed Test episodes (4 policies $\times$ 2 seeds), \textbf{\texttt{uncertainty}} (73.6\%, 53 questions, 0 timeouts) decisively outperforms \texttt{transfer} (67.8\%, 37 questions; $p=0.017$), \texttt{expertise} (60.8\%, 51 questions; $p=1.1\times 10^{-5}$), and \texttt{hypothesis\_discrimination} (60.3\%, 72 questions; +13.3\,pp, $p=7\times 10^{-6}$), proving that targeted uncertainty questioning beats exhausting the question budget.
-\end{enumerate}
+\begin{itemize}
+    \item \textbf{Alder House Benchmark (\S\ref{sec:env}):} A leak-free browser environment across three procurement workflows with 288 strictly non-overlapping cases, counterfactual test triples, three held-out rule combinations, and a simulator verified at 100\% step-by-step exact match against 90 live Chromium runs (1,626/1,626 steps).
+    \item \textbf{QUILL Replay Framework (\S\ref{sec:methods}):} A step-by-step observer supporting four answer-blind questioning policies, automated leak checks, and strictly matched training exports across arms.
+    \item \textbf{Study~1 Empirical Findings (\S\ref{sec:study1}):} Real expert answers beat guessed explanations in 4/4 regimes (+6.9 to +50.0 points), whereas guessed explanations actively \emph{degrade} training compared to clicks alone. We also uncover a sharp fine-tuning dilemma between sparse-note suppression (0\% notes emitted at test time) and boilerplate-note browsing loops.
+    \item \textbf{Study~2 Questioning-Policy Findings (\S\ref{sec:study2}):} Asking fewer, better-timed questions wins decisively: \textbf{uncertainty}-based questioning (73.6\%, 53 questions, 0 timeouts) beats Study~1's max-budget rule-pair baseline by +13.3 points ($p=7\times 10^{-6}$), while \textbf{transfer} achieves the highest accuracy per question (67.8\% with just 37 questions).
+\end{itemize}
 
 % =============================================================================
 \section{Related Work}
 % =============================================================================
 
-\paragraph{Enterprise Web Agents and Knowledge-Work Benchmarks.}
-Recent enterprise benchmarks such as WorkArena++ \citep{boisvert2024workarena} evaluate compositional planning and UI interaction over structured business software. While these suites test whether agents can execute multi-step workflows, they rarely isolate \emph{tacit organizational judgment}---cases where public policies are intentionally general and competing rules fit the same demonstration until tested on paired counterfactual switches. Our Alder House environment draws directly on purchasing task profiles \citep{onet_purchasing} and models separate dated objects (requisitions, purchase orders, acknowledgments, room scopes, allocation ledgers, and central approval registers) with deterministic database-state verification.
+\paragraph{Enterprise Agents and Tacit Workplace Judgment.}
+Web benchmarks like WorkArena++ \citep{boisvert2024workarena} test whether agents can navigate complex business software, but most tasks specify explicit instructions rather than tacit organizational judgment. Real purchasing work depends heavily on tacit cues that guide which records a buyer even checks \citep{onet_purchasing,luders2023tacit,giunipero1999tacit}. At the same time, empirical procurement studies warn that seniority does not guarantee optimal choices \citep{tazelaar2004myth}, stated explanations can differ from real decisions \citep{verma1998supplier}, and buyers show strong bias toward familiar incumbents \citep{li2006inertia}. These findings shape our benchmark: we interview both information-seeking and final-decision steps, grade final database outcomes independently of rationale eloquence, and include tests where familiar incumbents must lose.
 
-\paragraph{Imitation, Reconstructed Reasoning, and Distillation.}
-Standard behavioral cloning trains policies on $(s_t, a_t)$ pairs, leaving latent decision criteria implicit. Reconstructed supervision methods such as WebCoT \citep{webcot2025} synthesize intermediate reasoning from trajectories, providing a strong passive baseline (our Arm~B) that requires no human or expert interaction. Other approaches inject reusable inference-time guidance via memory \citep{wang2024awm}, critique targets \citep{beyondcorrected2026}, feedback-conditioned self-distillation \citep{sdpo2026}, privileged-information distillation \citep{pid2026}, or on-policy teacher communication \citep{copd2026}. In contrast, we hold the off-policy LoRA SFT objective \citep{hu2022lora} fixed and test whether \emph{selective offline replay interviews} (0--3 short expert answers per episode rather than dense 100\% frontier-model monologues) transfer tacit criteria into a standalone 4B student without test-time retrieval or adviser access.
+\paragraph{Reconstructed Reasoning, Memory, and Distillation.}
+Recent systems try to improve agents by reconstructing chain-of-thought from silent traces (WebCoT; \citealp{webcot2025}), storing workflow memories \citep{wang2024awm}, training on textual critiques \citep{beyondcorrected2026}, or distilling from teachers via self-distillation \citep{sdpo2026}, privileged context \citep{pid2026}, or test-time adviser queries \citep{copd2026}. Our work complements these approaches by asking a clean counterfactual question: under standard low-rank fine-tuning \citep{hu2022lora} and a realistic human budget (0--3 brief answers per task), how much does an expert's \emph{actual} reasoning add over passive reconstruction when the student must operate completely alone at deployment?
 
-\paragraph{Interactive Elicitation and Selective Questioning.}
-Asking clarifying questions to learn procedures has roots in collaborative task learning such as PLOW \citep{allen2007plow} and interactive procedure refinement \citep{gervasio2011asking}. Our observer draws activity/subgoal segmentation from Task Model Induction \citep{jiang2026taskmodel} and structured follow-up elicitation from TaskNet \citep{stanford2026tasknet}, while our Study~2 policy suite adapts the Critical Decision Method (CDM) from cognitive task analysis \citep{hoffman1998cdm} and prediction-oriented Bayesian active learning (EPIG) \citep{bickfordsmith2023epig}. Uniquely, we enforce strict \emph{causal replay} and \emph{answer-blind selection} so expert elicitation can be compared apples-to-apples against passive reconstruction on identical questions, and so four distinct questioning policies can be benchmarked on the exact same frozen browser recordings.
-
-\paragraph{Tacit Knowledge in Procurement.}
-Empirical supply-chain studies show that purchasing expertise shapes \emph{information search itself} \citep{luders2023tacit}, combining formal records with tacit cues \citep{giunipero1999tacit}. At the same time, seniority is not an infallible answer key \citep{tazelaar2004myth}, stated rationales can diverge from actual choices \citep{verma1998supplier}, and buyers exhibit incumbent switching inertia \citep{li2006inertia}. These findings directly motivate four design choices in Alder House: interviewing at \emph{information-seeking} steps as well as final commitments, grading actions independently of rationale eloquence, including cases where the incumbent should \emph{lose}, and auditing every demonstrator trace against deterministic verifiers.
+\paragraph{Asking Questions to Learn.}
+Interactive procedure learning dates back to collaborative systems like PLOW \citep{allen2007plow} and question-asking assistants \citep{gervasio2011asking}. QUILL builds directly on Task Model Induction \citep{jiang2026taskmodel} for tracking work subgoals and TaskNet \citep{stanford2026tasknet} for structured occupational interviewing. In Study~2, we operationalize ideas from cognitive task analysis---the Critical Decision Method (CDM; \citealp{hoffman1998cdm})---and prediction-oriented active learning \citep{bickfordsmith2023epig}. Crucially, because QUILL replays immutable recordings without letting earlier answers change later questions, we can compare arms and questioning policies fairly on the exact same demonstrations.
 
 % =============================================================================
-\section{Environment \& Data: The Alder House Benchmark}
+\section{The Alder House Benchmark}
 \label{sec:env}
 % =============================================================================
 
-\subsection{Workplace Interface and Three Procurement Workflows}
-Alder House Hotels is a simulated regional hotel group implemented as a local Node.js/SQLite web application rendered in real Chromium (1360$\times$900). Every episode exposes eight searchable workplace areas---\emph{Requests, Inbox, Orders, Suppliers, Inventory, Approvals, Documents,} and \emph{Directory}---with 15--18 cross-linked records (including realistic distractors such as superseded drafts, closed prior-quarter approvals, unrelated property orders, and general company archive notes) and a dynamic \emph{Resolve request} form. Agents interact strictly through numbered visible controls inside \texttt{<main>} (clicks, search queries, selects, numeric inputs, checkboxes, \emph{Save plan}, and \emph{Finish and grade}); backend APIs and hidden DOM attributes are inaccessible.
+\paragraph{A Realistic Local Purchasing Desk.}
+We built \textbf{Alder House Hotels}, a local web application running in real Chromium. In every task, the buyer sees an incoming request and can browse eight workplace sections---\emph{Requests, Inbox, Orders, Suppliers, Inventory, Approvals, Documents,} and \emph{Directory}---containing 15--18 cross-linked records, realistic distractors (such as superseded drafts and closed approvals), and a \emph{Resolve request} form. Agents can only click visible buttons, search, and fill forms; hidden code and grading logic are inaccessible. Every attempt is graded automatically on two strict criteria: (1)~whether the final saved plan matches the right operational decision, and (2)~whether the agent actually opened the governing records \emph{before} saving its plan.
 
-We evaluate three recurring workflows exercising complementary types of procurement judgment under general public policies (\texttt{policyMode=general}, which state high-level objectives without spelling out step-by-step exception lookup tables):
+All experiments use realistic \emph{general} company policies that state broad principles (e.g., protect guest commitments and avoid unnecessary spend) without spelling out step-by-step exception lookup tables, across three recurring workflows:
 \begin{itemize}
-    \item \textbf{Delivery Disruption (\texttt{D}):} Reconcile a supplier's reassuring email against a split delivery acknowledgment, a released opening roster (superseding an earlier draft), sister-property stock and allocation ledgers, an interproperty shuttle schedule, and a pre-quoted priority freight offer. Valid dispositions: \emph{keep}, \emph{transfer} (only the uncovered shortage, protecting active donor reservations and scheduling a conditional Monday return), \emph{rush} (only if uncommitted donor stock cannot cover the gap within delegated freight authority), or \emph{clarify} before noon when arrival time/quantity is unconfirmed.
-    \item \textbf{Supplier Selection (\texttt{S1}):} Evaluate competing commercial furniture quotes against a room refresh scope, floor inventory ledger, housekeeping finish inspection, and pre-approved budget ceiling. Valid dispositions: \emph{recommend} the lowest total eligible delivered supplier (matching retained stock on partial refreshes unless a challenger's swatch passes side-by-side equivalency; comparing full delivered cost on full-room clearances; never issuing a premature purchase order before recommendation signoff), or \emph{clarify} and hold when retention scope is unfinalized.
-    \item \textbf{Purchase Approval Exceptions (\texttt{A1}):} Verify whether an active entry in the central approval register covers a requisition's exact property, phase, category, and balance. Valid dispositions: \emph{release} under an active base approval or active dated central amendment; \emph{route} out-of-scope or pending-activation requests (even when accompanied by a signed local memo and sufficient dollar balance) to the active regional approver or active dated temporary delegate; or \emph{clarify} and hold when the primary approver is on leave, delegation has expired, and amendment activation is unconfirmed.
+    \item \textbf{Delivery Disruptions:} A supplier emails that a hotel's weekend linen order is ``on track,'' but the formal acknowledgment splits the shipment across Friday and Monday. The buyer must check the latest released guest roster (ignoring an outdated draft), sister-property stock and guest reservations, a free inter-hotel shuttle, and a paid rush-freight offer to decide whether to \emph{keep} the schedule, \emph{transfer} only the uncovered shortage with a Monday return, \emph{rush} units within budget limits, or \emph{clarify} before noon when arrival timing is unconfirmed.
+    \item \textbf{Supplier Selection:} A property needs commercial lounge furniture. The buyer must compare competing quotes against the room refresh plan, existing floor stock, and finish-matching inspections---recommending the cheaper bidder on full-room replacements or approved equivalent finishes, keeping the finish-matched incumbent on partial refreshes, holding if room scope is unresolved, and never issuing a purchase order before recommendation signoff.
+    \item \textbf{Approval Exceptions:} Operations submits a lighting order pointing to leftover dollars on an earlier project approval. The buyer must verify the central approval register: \emph{release} only under an active approval or active dated amendment covering that exact property and phase, \emph{route} out-of-scope or pending-activation requests (even when a signed local memo is attached) to the active regional approver or an active temporary delegate, or \emph{hold and clarify} when authority has expired.
 \end{itemize}
 
-\subsection{Three-Tier Recording Isolation and Atomic Pre-Action Capture}
-Early pilot audits revealed two subtle data-integrity hazards common in browser benchmarks: (1) researcher controls and terminal grader verdicts inside the page header leaking into trajectory text, and (2) asynchronous screenshot/ARIA capture races where rapid Playwright form mutations leaked post-edit field values into \texttt{pre} snapshots. We eliminated both structurally:
-\begin{enumerate}
-    \item \textbf{Strict DOM \& File-Tier Isolation:} All screenshots, ARIA trees, visible text, and controls are captured strictly from \texttt{<main>}, excluding \texttt{<header>} and \texttt{\#verdict}. Every recorded session separates files into three tiers: \emph{Public} (\texttt{manifest.json}, \texttt{events.jsonl}, \texttt{Replay.html}, \texttt{*.png}), \emph{Expert-Private} (\texttt{private-briefing.json}, \texttt{expert-private.jsonl}), and \emph{Evaluator-Only} (\texttt{evaluator.json}, \texttt{initial.json}, \texttt{final.json}, \texttt{result.json}). Split labels, family IDs, and variant roles never enter public files.
-    \item \textbf{Atomic Pre-Action Form Capture:} The client tracks \texttt{committedFields} and an incrementing \texttt{formEpoch}. Snapshots reuse the previous committed post-action frame when scroll position is unchanged and wrap DOM capture in atomic clean-DOM guards with epoch retry. An automated \texttt{auditSessionRecording()} gate verifies zero forbidden patterns, exact 1-to-1 step alignment, and true pre-action form fidelity on every trace.
-\end{enumerate}
+\paragraph{Strict Isolation, Unseen Counterfactuals, and Chrome Verification.}
+Early browser benchmarks often suffer from subtle leaks where grading banners or post-click edits bleed into recorded inputs. Alder House prevents this structurally by capturing only the main workspace pane, verifying true pre-click form state, and splitting every saved session into three isolated tiers: \emph{Public} clicks/screens, \emph{Private} buyer briefing notes, and \emph{Hidden} grading files.
 
-\subsection{Strictly Disjoint Splits, Held-Out Combinations, and Pre-Spend Audits}
-To prevent memorization and ensure genuine generalization, we construct four mechanically verified, strictly disjoint entity and ID pools (Table~\ref{tab:splits}): \textbf{Pilot} (15 fixtures, April 2027, IDs $<1000$), \textbf{Train} (72 cases, Jan--Mar 2027, IDs 1000--4999; the first 24 cases form a balanced 8/8/8 subset used for Study~1a and Study~2, while all 72 cases are used in Study~1b/1c), \textbf{Dev} (12 families / 36 cases, May 2027, IDs 5000--5999), and \textbf{Sealed Test} (60 families / 180 cases, Jul--Nov 2027, IDs 6000--8999). Each Dev and Sealed Test family contains three paired variants: an \emph{anchor}, a \emph{switch} (a single relevant factual change that flips the optimal disposition), and a \emph{stay} (an irrelevant paraphrase or requester change that preserves the anchor decision).
+To prevent memorization, we generated 288 cases across four strictly non-overlapping sets of hotel names, suppliers, staff, items, dates, and record IDs (Appendix Table~\ref{tab:splits}): 15 \textbf{Pilot} fixtures, 72 \textbf{Train} tasks (24 per workflow; the first 24 form a balanced 8-per-workflow subset for low-data Study~1a and Study~2), 36 \textbf{Dev} tasks (12 families), and 180 locked \textbf{Sealed Test} tasks (60 families, untouched during development). Every Dev and Test family forms a counterfactual triple: an \emph{anchor} scenario, a \emph{switch} where one factual detail flips the right answer, and a \emph{stay} where an irrelevant wording change leaves the answer unchanged. Critically, Dev and Test include \textbf{three rule combinations never seen in training}: (1)~a sister hotel's reservation that expires 4 hours \emph{before} shuttle loading (freeing stock for transfer), (2)~a cheaper vendor that excludes a flat setup fee (flipping total delivered cost unless facilities covers setup), and (3)~a regional approver on scheduled leave covered by an active dated delegate.
 
-Crucially, while Train covers all four core patterns per workflow, we hold out \textbf{three compositional combinations} exclusively for Dev and Sealed Test: (i)~\texttt{D\_expiring\_reservation} (a donor reservation that expires 4 hours \emph{before} shuttle loading, making transfer feasible; tagged \texttt{expert\_dependent}), (ii)~\texttt{S1\_setup\_included\_total\_cost} (a lower unit-price challenger excluding a mandatory flat setup fee that flips total delivered cost unless covered by a separate facilities work order; tagged \texttt{inferable}), and (iii)~\texttt{A1\_delegation\_active\_vs\_regional} (a regional approver on scheduled leave with an active dated temporary delegate; tagged \texttt{documented}).
-
-An automated 288-case audit (\texttt{auditUnseenSplits}) caught and eliminated three real generator flaws prior to data collection: invalid calendar arithmetic dates (fixed via exact \texttt{Date.UTC} Thursday windows), conclusion-giving prose phrases (stripped to strictly factual counts, dates, and statuses), and a spurious modulus alignment between \texttt{D} shortage quantities and disposition types (fixed via rotated indexing so transfer and rush span quantities 15, 20, 25, and 30). All 288 cases pass 0\% cross-split entity/ID overlap, 0 broken links, 288/288 reference-plan passes, and 288/288 targeted wrong-shortcut rejections.
-
-\begin{table}[t]
-\centering
-\caption{Alder House v2.0 benchmark splits (\texttt{policyMode=general}). All four pools have 0\% overlap in properties, suppliers, staff, items, dates, and non-archive record IDs. Sealed Test was locked prior to all training and never used for hyperparameter or threshold tuning.}
-\label{tab:splits}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccccc@{}}
-\toprule
-\textbf{Split} & \textbf{Window (2027)} & \textbf{ID Range} & \textbf{Fam.} & \textbf{Cases (D/S1/A1)} & \textbf{Held-Out Combos} & \textbf{SHA-256} \\
-\midrule
-Pilot Fixtures & Apr & $<1000$ & --- & 15 (5/5/5) & No & --- \\
-Train (Study~1b/1c / Study~1a\&2) & Jan--Mar & 1000--4999 & --- & \textbf{72 (24/24/24)} / \textbf{24 (8/8/8)} & No (core only) & \texttt{e9d20614} \\
-Development (Dev) & May & 5000--5999 & 12 & 36 (12/12/12) & Yes (all 3) & \texttt{2a316c4c} \\
-Sealed Test (Locked) & Jul--Nov & 6000--8999 & 60 & 180 (60/60/60) & Yes (all 3) & \texttt{f283217d} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+For fast, reproducible evaluation across thousands of episodes, we built an in-memory replica of the browser desk. To guarantee realism, we ran a \textbf{30-task live Chromium audit} (90 full browser episodes, 1,626 steps; Appendix~\ref{app:splits}), aligned three tiny browser/database formatting differences caught by the audit, and verified \textbf{100.0\% byte-for-byte identical inputs across all 1,626 steps} plus \textbf{30/30 exact outcome and step agreement} with live Chrome.
 
 % =============================================================================
-\section{Methods}
+\section{Method: QUILL}
 \label{sec:methods}
 % =============================================================================
 
 \input{figures/pipeline}
 
-\subsection{Simulated Frontier Expert and Validation Gate}
-The demonstrator is \texttt{openai/gpt-5.4} operating the live Chromium desk with \texttt{medium} reasoning effort, an isolated working-memory scratchpad logged strictly to \texttt{expert-private.jsonl}, and a versioned two-year senior-buyer onboarding brief (\emph{Ada Reed}, \texttt{v1-alder-senior-buyer}) describing desk topology, cross-workflow historical episodes, and informal company conventions without case-specific hints. Every accepted demonstration must pass deterministic outcome grading, pre-commitment evidence verification (\texttt{auditEvidence}, confirming governing records were opened \emph{before} \texttt{Save plan}), and zero-leak recording verification (\texttt{auditSessionRecording}).
+\subsection{How Selective Replay Interviewing Works}
+Rather than interrupting a worker constantly or guessing afterward, QUILL replays a finished public recording one click at a time (Figure~\ref{fig:pipeline}). At each step, the observer sees only what the buyer had already opened up to that moment---preserving a compact summary of every previously opened record so early facts never drop out of memory on longer workflows. First, before seeing the buyer's click, the observer predicts what the buyer will do next. Then the click is revealed (while all future clicks, private thoughts, and grades stay hidden).
 
-\subsection{Causal Replay and Study 1 Selective Observer}
-Each recorded trace is frozen and replayed causally via \texttt{replay.mjs}. At step $t$, the observer first predicts the next action from the strictly pre-action bounded context $C_{<t}$ (\texttt{revealAction=false}), which retains recent steps plus a compact deduplicated \texttt{openedRecords} ledger so early evidence never scrolls out of context on long traces. The demonstrated action $a_t$ and its immediate post-action view are then revealed (\texttt{revealAction=true}), while all future steps ($>t$), private scratchpads, and grades remain hidden.
+A lightweight subgoal tracker groups steps into six natural work phases (reading the request, checking demand/scope, checking suppliers, checking inventory/logistics, checking authority/policy, and submitting the final plan) and skips trivial or repetitive clicks. On remaining consequential steps, the observer (\texttt{openai/gpt-5.4}) proposes up to three candidate rules that could explain the buyer's behavior and up to four candidate ``why'' questions. A questioning policy scores each question and asks at most \textbf{0--3 questions per task} (reserving room for the final decision and rejecting near-duplicate questions). Crucially, question selection is \textbf{answer-blind}: the observer never reads earlier replies when deciding what to ask next, guaranteeing that every comparison arm receives the exact same questions at the exact same moments.
 
-Eligible questioning opportunities include consequential information-seeking steps (opening governing records, running searches), stopping decisions (\emph{Resolve request}), and disposition form selections. A causal Task Model tracker segments steps into procurement subgoals (\texttt{intake\_request}, \texttt{verify\_demand\_and\_scope}, \texttt{verify\_supplier\_commitments}, \texttt{verify\_inventory\_and\_logistics}, \texttt{verify\_authority\_and\_policy}, \texttt{formulate\_and\_commit\_disposition}) and gates redundant probes.
+\subsection{Four Questioning Strategies (Study 1 \& Study 2)}
+All four strategies share the same 0--3 question cap, step context, and candidate questions; they differ only in \emph{how they decide whether a moment is worth asking about} (formal equations in Appendix~\ref{app:policies}):
+\begin{enumerate}
+    \item \textbf{Rule-Pair Discrimination (Study~1 baseline):} Asks when the observer's candidate rules strongly disagree---both on how the expert would answer the question and on what action they would take if one key fact changed.
+    \item \textbf{Uncertainty:} Asks when the observer is most surprised by the buyer's actual click or most uncertain about which rule explains it. On a 3-task training calibration check, the initial threshold (0.50) proved too strict and asked zero questions on two workflows; lowering it strictly on those three training examples (to $0.30 + 0.05k$) produced a steady $\sim$2.2 questions per task.
+    \item \textbf{Critical-Decision Expertise (CDM):} Adapts cognitive task analysis \citep{hoffman1998cdm}, asking when a step is both high-consequence and likely to trip up a novice.
+    \item \textbf{Practice-Bank Transfer:} Adapts active learning \citep{bickfordsmith2023epig}, asking only when knowing the answer would settle the most disagreement across a small bank of separate \emph{training-only} practice scenarios (strictly verified to have zero overlap with test tasks).
+\end{enumerate}
 
-At each eligible step $t$, the observer (\texttt{openai/gpt-5.4}) proposes up to $M \le 3$ plausible decision rules $\mathcal{H}_t = \{h_1, \dots, h_M\}$, three single-factor counterfactual variants $\mathcal{V}_t$, and a common menu of up to four candidate probes $\mathcal{Q}_t$. Under Study~1's \textbf{hypothesis-discrimination} policy, each candidate question $q \in \mathcal{Q}_t$ is scored by the fraction of ordered rule pairs $(h_i, h_j)$ ($i < j$) that both predict \emph{different answers} to $q$ and imply \emph{different actions} on at least one counterfactual variant $v \in \mathcal{V}_t$:
-\begin{equation}
-    S_{\text{hyp}}(q) = \frac{1}{\binom{|\mathcal{H}_t|}{2}} \sum_{1 \le i < j \le |\mathcal{H}_t|} \mathbb{I}\!\left[\hat{y}(q \mid h_i) \neq \hat{y}(q \mid h_j)\right] \cdot \mathbb{I}\!\left[\exists\, v \in \mathcal{V}_t : \hat{a}(v \mid h_i) \neq \hat{a}(v \mid h_j)\right].
-\end{equation}
-A question is asked iff $S_{\text{hyp}}(q^*) \ge 0.45 + 0.15 k$ ($k \in \{0,1,2\}$ questions asked so far), decision criticality $\ge 0.5$, investigation sub-budget limits are respected ($\le 2$ investigation probes, $\le 1$ per investigation subgoal, reserving capacity for final commitment steps), and $q^*$ is not a near-duplicate (token Jaccard $<0.72$). Crucially, selection is strictly \textbf{answer-blind}: replies are never fed back into the selector, guaranteeing that Arms B and C receive the exact same $(t, q^*)$ pairs.
-
-\subsection{Matched Three-Arm Supervision and Strict Pre-Action Export}
-For every selected step $(t, q^*)$, we elicit a $\le 60$-word answer from two copies of the same frontier model (\texttt{openai/gpt-5.4}):
+\subsection{Matched Three-Arm Training and Fair Solo Evaluation}
+At every selected step, we build three strictly matched training examples from the exact same pre-click screen and expert action:
 \begin{itemize}
-    \item \textbf{Arm~A (Action Imitation):} No question or note; assistant target is \texttt{\{"control": c, "value": v\}}.
-    \item \textbf{Arm~B (Trace-Only Reconstruction):} Answers $q^*$ from the public prefix $C_{\le t}$ and demonstrated action $a_t$ \emph{without} the onboarding brief or private thoughts (permitted to answer \emph{``I cannot tell.''}).
-    \item \textbf{Arm~C (Selective Replay Interview):} Answers the identical $q^*$ from $C_{\le t}$, $a_t$, and the sanitized onboarding brief from \texttt{private-briefing.json} (with \texttt{scenario}, \texttt{policyMode}, and evaluator metadata stripped; never accessing \texttt{expert-private.jsonl} or \texttt{evaluator.json}).
+    \item \textbf{Arm~A (Clicks Only):} Trains the student to output only the action (which button/field to use and what value to enter), with no explanation.
+    \item \textbf{Arm~B (Guessed Rationales):} A copy of \texttt{openai/gpt-5.4} sees \emph{only} the public screens and click, answers the observer's question (or says ``I cannot tell''), and attaches that guessed explanation before the action.
+    \item \textbf{Arm~C (QUILL Interview):} An identical copy of \texttt{openai/gpt-5.4} answers the exact same question using the buyer's sanitized onboarding brief (representing two years of company experience, with all task-specific grading metadata stripped).
 \end{itemize}
-Both B and C answers pass through an identical formatter (\texttt{note-format-v3}, targeting 22--32 words, max 40) and deterministic sanitizer that strips case-specific record IDs and staff names, truncates cleanly at sentence boundaries, and preserves uncertainty. A mechanical \texttt{detectPostActionLeaks()} check flags any quantity, dollar amount, date, time, or 3+ word phrase present in step $t$'s post-action screen but absent pre-action, triggering an automatic rewrite retry and failing \texttt{auditExportBundle()} if any leak remains. Across all three arms, pre-action prompts (\texttt{STUDENT\_DEPLOYMENT\_INSTRUCTION} + \texttt{studentInput} JSON) and action targets are verified byte-for-byte identical, with prior training-only notes stripped from replayed history.
 
-\subsection{Matched LoRA Fine-Tuning, Dev Decoding Lock, and Dense-CoT Ablation}
-We fine-tune \texttt{Qwen/Qwen3.5-4B} (65K context) via Tinker LoRA SFT (rank 16 across attention, MLP, and unembed projections; AdamW with $\text{wd}=0.01$, gradient clip $1.0$; cosine LR with 5\% warmup, peak $\text{lr}=2\times 10^{-4}$; batch size 8; \texttt{per\_token} loss; seeds $\{42, 137\}$). Prompt tokens receive \texttt{loss\_weight = 0}; assistant tokens + EOS (\texttt{<|im\_end|>}) receive positive weight. Because \texttt{Qwen/Qwen3.5-4B} is a hybrid thinking model whose non-thinking turns expect \texttt{<think>\textbackslash n\textbackslash n</think>\textbackslash n\textbackslash n} after \texttt{<|im\_start|>assistant\textbackslash n}, we include that exact prefix inside the zero-weight prompt during both training and inference, yielding \textbf{zero \texttt{<think>} leaks} across all $>$4,500 live episodes.
+Both Arm~B and Arm~C answers pass through the same formatter and leak checker to produce crisp, 22--40 word notes that mention \emph{only} information already visible before the click, strip case-specific record IDs and staff names, and fail automatically if any post-click detail leaks in. Across all arms, pre-click inputs and action targets are verified byte-for-byte identical.
 
-\paragraph{Dev-Split Protocol Lock (Unforced Free-Decode \& 40-Step Budget).}
-In our 6-trace dress rehearsal (\S\ref{sec:dress}), we initially explored prefilling the 3-token JSON key \texttt{\{"note":"} at inference to counter sparse-note suppression ($21\%$ annotated steps). However, evaluating our 24-trace Study~1 adapters on the 36-case Dev split (\texttt{splits/dev-public.jsonl}, strictly prior to Sealed Test) revealed two critical protocol facts: (1)~forcing \texttt{--prefill-note} on every step degraded Arm~B (56.9\%) and Arm~C (43.1\%) relative to Arm~A (73.6\%) by triggering premature 6-step jumps to \emph{Resolve request} on step~1, whereas unforced greedy free-decode (\texttt{--no-prefill}) restored full exploration (evidence completeness: Arm~A 75.0\%, Arm~B 94.4\%, Arm~C 83.3\%); and (2)~capping episodes at 25 steps artificially truncated valid 26--30 step Arm~C trajectories (re-running Arm~C Seed~42's 4 timed-out Dev cases at 35 steps showed 0/4 loops and 3/4 passes at steps 26, 27, and 30, lifting Arm~C Seed~42 from 72.2\% to 80.6\% vs.\ Arm~A 77.8\%). We therefore locked \textbf{100\% symmetric unforced free-decode (\texttt{--no-prefill}, $T=0$) and a 40-step budget} (matching \texttt{Alder/buyer.mjs}) across every Locked Sealed Test evaluation.
-
-\paragraph{Three Study~1 Training Regimes.}
-To characterize both data scaling and CoT formatting, we evaluate three matched regimes:
-\begin{enumerate}
-    \item \textbf{Study~1a (24-Trace Sparse-Note, Low-Data Regime):} 24 balanced demos (337 steps/arm, 72 annotated), 3 epochs (129 steps), matched $3\times$ weight on selected steps identically across A/B/C.
-    \item \textbf{Study~1b (72-Trace Sparse-Note, Full-Scale Regime):} All 72 balanced demos (1,023 steps/arm, 216 annotated), 2 epochs (256 steps), uniform weight ($1\times$, yielding an exact 53.9\% note / 46.1\% action target-token gradient split), 6 matched fits across Seeds $\{42, 137\}$.
-    \item \textbf{Study~1c (72-Trace Boilerplate Dense-CoT Ablation):} Identical 72 demos and 216 interviewed steps as Study~1b, but filling all 807 unannotated routine steps \emph{identically} across Arm~B and Arm~C with concise (6--8 word) deterministic pre-action public navigation cues (e.g., \emph{``Open area list to inspect relevant records.''}, \emph{``Inspect linked record to verify governing facts.''}) so 100\% of Arm~B/C training targets begin with \texttt{\{"note":"} and emit notes natively under free-decode (Arm~A unchanged and reused at \$0.00 training cost).
-\end{enumerate}
-
-\subsection{Study 2: Comparing Four Selective Questioning Policies}
-\label{sec:study2-methods}
-To test whether \emph{which} steps are interviewed drives student transfer, we freeze the 24 balanced Stage~1 recordings (337 steps) and compare four answer-blind policies under the same 0--3 question cap, Task Model redundancy gating, Arm~C expert elicitation, and 2-epoch Sparse-Note LoRA SFT (Seeds $\{42, 137\}$ = 8 matched fits):
-\begin{enumerate}
-    \item \textbf{Hypothesis Discrimination (\texttt{hypothesis\_discrimination}):} Reused unchanged from Study~1 (gate $0.45 + 0.15k$).
-    \item \textbf{Calibrated Uncertainty (\texttt{uncertainty}):} Scores $0.5(1 - P(a_t \mid C_{<t})) + 0.5(1 - \text{conf}(\hat{h}))$, combining pre-action prediction surprise and explanatory uncertainty. A 3-trace training-split calibration pilot (\texttt{TRAIN-D-01}, \texttt{TRAIN-S1-01}, \texttt{TRAIN-A1-01}) showed the initial default gate ($0.50 + 0.12k$) asked 0 questions on \texttt{D} and \texttt{A1} ($\max = 0.365\text{--}0.385$); recalibrating strictly on those 3 training traces to $0.30 + 0.05k$ yielded balanced questioning ($\sim 2.2$ Q/trace).
-    \item \textbf{Expertise / CDM (\texttt{expertise}):} Adapts the Critical Decision Method \citep{hoffman1998cdm}, scoring $(\text{consequence} + \text{novice\_miss}) / 4$ on an anchored 0--2 rubric with open CDM probes (gate $0.50 + 0.15k$).
-    \item \textbf{Transfer (\texttt{transfer}):} Adapts prediction-oriented active learning \citep{bickfordsmith2023epig}, scoring weighted vote-share expected disagreement reduction over a validated strictly training-split-only practice bank (gate $0.15 + 0.10k$, audited via \texttt{validatePracticeBank()} for zero test overlap).
-\end{enumerate}
-
-\subsection{Independent Evaluation, Live Chrome Verification, and Paired Statistics}
-At deployment, every student operates independently in the exact \texttt{buildMatchedStudentInput} schema (greedy $T=0$, max 40 steps, zero hints). We evaluate every Study~1 and Study~2 checkpoint on all 60 locked Sealed Test families (180 cases) via \texttt{AlderDeskSimulator} and corroborate it with a \textbf{30-task live headless Chromium verification audit} on 72-trace Seed~42 (10 balanced families $\times$ 3 arms = 90 live Chrome episodes).
-
-Crucially, the 90-episode live Chromium audit caught three subtle formatting drifts between Chromium/SQLite and our initial simulator: SQLite's \texttt{PRIMARY KEY(episode, id)} lexicographic row ordering in area lists (\texttt{H-01} before \texttt{OP-6005}), Chromium's \texttt{\#view.innerText} rendering of \texttt{<select>} option labels and non-breaking spaces, and \texttt{observe.mjs}'s \texttt{recordId} regex yielding \texttt{null} for single-letter archive IDs (\texttt{H-01}--\texttt{H-07}). Fixing these in \texttt{browser\_sim.mjs} achieved \textbf{90/90 episodes (1,626/1,626 steps = 100.00\%) byte-for-byte identical \texttt{studentInput} JSON} and \textbf{30/30 exact pass and step agreement} on Arm~A Seed~42 against live Chromium; both Study~1c and all of Study~2 were evaluated on this 100\%-Chrome-exact simulator. Following our pre-specified protocol, we report equal-weighted 3-workflow means, switch/stay/all-three-correct family rates, exact two-sided McNemar binomial $p$-values on discordant pairs, and deterministic stratified within-workflow 95\% family-level bootstrap CIs (5,000 resamples in Study~1, 10,000 in Study~2).
+We fine-tune \texttt{Qwen/Qwen3.5-4B} using low-rank adaptation (LoRA, rank 16, two random seeds $\{42, 137\}$; Appendix Table~\ref{tab:hparams}). During development on the 36 Dev tasks, we found that forcing the student to start every step with a note triggered rushed 6-step errors (Arm~C dropped to 43.1\%), while capping tasks at 25 steps cut off valid 26--30 step explorations. We therefore locked a completely fair, symmetric test protocol for every Sealed Test run: \textbf{greedy free decoding with zero forced prefixes and a 40-step limit}, with zero hints or expert access. Finally, to test whether making the student generate reasoning on \emph{every} step helps, we also ran a controlled \textbf{Dense-CoT ablation (Study~1c)} that fills the uninterviewed routine clicks identically across Arms~B and~C with short generic navigation cues (e.g., \emph{``Open area list to inspect relevant records''}) so 100\% of training steps include a note. All headline statistical tests compare paired performance across the 60 independent test families using exact two-sided McNemar tests and stratified 95\% bootstrap confidence intervals.
 
 % =============================================================================
-\section{Results}
+\section{Experiments and Results}
 \label{sec:results}
 % =============================================================================
 
-\subsection{Expert Validation and Organizational Headroom}
-Table~\ref{tab:validation} reports our factorial Expert Validation Experiment on Workflow~\texttt{D} (5 scenarios) plus cross-workflow validation on \texttt{S1} and \texttt{A1} (15 scenarios total). Upgrading from the legacy harness (\texttt{reasoning=none}, raw DOM dumps: 2/5 pass, 0/5 credible) to structured observations, \texttt{medium} reasoning, and an isolated scratchpad raised \texttt{standard}-policy performance to 4/5 credible (5/5 after clarifying single-disposition triage on Scenario~5). Critically, removing step-by-step remedy lookup text from \texttt{POL-1} (\texttt{policyMode=general}) dropped the unbriefed frontier model (\texttt{general\_public\_only}) to \textbf{2/5 credible}, whereas adding two-year senior-buyer onboarding (\texttt{general\_onboarding}) restored \textbf{5/5 credible} on \texttt{D} and achieved \textbf{15/15 (100\%) credible, leak-free demonstrations} across \texttt{D}, \texttt{S1}, and \texttt{A1}.
+\subsection{Validating the Simulated Expert and Training Corpus}
+Before collecting training traces, we validated our simulated buyer (\texttt{openai/gpt-5.4}) across all 15 Pilot tasks (Appendix Table~\ref{tab:validation}). Under general company policies, an unbriefed frontier model succeeded credibly on only 2/5 delivery tasks, whereas adding the senior-buyer onboarding brief raised performance to \textbf{15/15 (100\%) passing, evidence-verified, leak-free demonstrations} across all three workflows. We then recorded \textbf{72/72 passing training demonstrations} (24 per workflow; \$12.05 total) and ran our Study~1 observer to produce \textbf{72/72 leak-free matched training bundles} (1,023 action steps and 216 expert notes per arm; 337 steps and 72 notes in the 24-demo low-data subset; \$10.85 total).
+
+Pre-training checks on the 36 unseen Dev tasks confirmed wide headroom (Appendix Table~\ref{tab:dev-diag}): the untrained 4B student solved \textbf{0/6 tasks (0.0\%)} despite clicking valid UI controls 95\% of the time. Conversely, when we gave a 9B model the decision rules directly at test time without any fine-tuning (an inference-time upper bound), real expert notes hit \textbf{80.6\% (29/36)}---beating no notes by \textbf{+30.6 points} (50.0\%) and guessed notes by \textbf{+50.0 points} (30.6\%).
+
+\subsection{Study 1: Real Expert Answers vs.\ Guessed Rationales and Clicks Only}
+\label{sec:study1}
+
+Table~\ref{tab:study1-main} summarizes all Study~1 outcomes across 2,700 locked Sealed Test episodes (zero malformed outputs in any run), and Table~\ref{tab:qualitative} shows verbatim examples of how guessed explanations differ from QUILL interview answers.
 
 \begin{table}[t]
 \centering
-\caption{Live GPT-5.4 Expert Validation Gate across Workflow \texttt{D} (5 scenarios, 5 arms) and Workflows \texttt{S1}/\texttt{A1} under \texttt{general\_onboarding}. Credible = passed deterministic grading \emph{and} verified pre-commitment evidence (\texttt{auditEvidence}) with 0 recording leaks.}
-\label{tab:validation}
-\setlength{\tabcolsep}{4.5pt}
+\caption{\textbf{Study~1 results} across the inference-time upper bound (36 Dev cases, 9B model) and three matched \texttt{Qwen/Qwen3.5-4B} LoRA regimes on the locked 180-case Sealed Test (60 independent families, free-decode, max 40 steps). Study~1a uses Seed~42 (180 cases/arm); Study~1b and 1c average two seeds (360 cases/arm). Study~1c evaluates all arms on the 100\%-Chrome-exact simulator.}
+\label{tab:study1-main}
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccc@{}}
+\begin{tabular}{@{}llcccccccc@{}}
 \toprule
-\textbf{Wf.} & \textbf{Expert Condition} & \textbf{Pass} & \textbf{Evidence} & \textbf{Credible} & \textbf{Leak-Free} & \textbf{Spend} \\
+\textbf{Experiment} & \textbf{Training Arm} & \textbf{Delivery} & \textbf{Supplier} & \textbf{Approval} & \textbf{Overall} & \textbf{All-3 Fam.} & \textbf{Evidence} & \textbf{Timeouts} & \textbf{Notes Emitted} \\
 \midrule
-\texttt{D} & \texttt{baseline\_legacy} (no reasoning/brief) & 2/5 & 0/5 & 0/5 & 5/5 & \$0.24 \\
-\texttt{D} & \texttt{upgraded\_public\_only} (standard policy) & 5/5 & 4/5 & 4/5 & 5/5 & \$1.32 \\
-\texttt{D} & \texttt{upgraded\_onboarding} (standard policy) & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$1.35 \\
-\texttt{D} & \texttt{general\_public\_only} (general policy) & 3/5 & 3/5 & 2/5 & 5/5 & \$1.32 \\
-\texttt{D} & \texttt{general\_onboarding} (general policy) & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$1.28 \\
+\multirow{3}{*}{\shortstack[l]{\textbf{Upper Bound}\\(9B, 36 Dev)}}
+ & Arm A (No note) & 33.3\% & 33.3\% & 83.3\% & 50.0\% (18/36) & --- & --- & 0 & --- \\
+ & Arm B (Guessed) & 25.0\% & 16.7\% & 50.0\% & 30.6\% (11/36) & --- & --- & 0 & --- \\
+ & Arm C (QUILL) & \textbf{58.3\%} & \textbf{83.3\%} & \textbf{100\%} & \textbf{80.6\% (29/36)} & --- & --- & 0 & --- \\
 \midrule
-\texttt{S1} & \texttt{general\_onboarding} (general policy) & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$0.97 \\
-\texttt{A1} & \texttt{general\_onboarding} (general policy) & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$0.50 \\
+\multirow{3}{*}{\shortstack[l]{\textbf{1a: 24 Demos}\\(Sparse, Seed 42)}}
+ & Arm A (Clicks only) & 58.3\% & 80.0\% & 93.3\% & 77.2\% (139/180) & 51.7\% & 80.6\% & 0 & 0.0\% \\
+ & Arm B (Guessed) & 25.0\% & 81.7\% & \textbf{98.3\%} & 68.3\% (123/180) & 55.0\% & 91.1\% & 0 & 0.0\% \\
+ & Arm C (QUILL) & \textbf{58.3\%} & \textbf{91.7\%} & 96.7\% & \textbf{82.2\% (148/180)} & \textbf{56.7\%} & \textbf{91.7\%} & 1 & 0.0\% \\
+\multicolumn{10}{@{}l}{\scriptsize \emph{Paired tests (1a):} \textbf{QUILL vs.\ Guessed: +13.9 pts} [95\% CI +8.9, +18.9], $p=0.0002$; \textbf{QUILL vs.\ Clicks: +5.0 pts} [0.0, +10.6]; \textbf{Guessed vs.\ Clicks: $-$8.9 pts} ($p=0.043$).} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{1b: 72 Demos}\\(Sparse, 2 Seeds)}}
+ & Arm A (Clicks only) & \textbf{66.7\%} & 84.2\% & \textbf{95.0\%} & \textbf{81.9\% (295/360)} & \textbf{58.3\%} & 81.4\% & 0 & 0.0\% \\
+ & Arm B (Guessed) & 34.2\% & \textbf{88.3\%} & 94.2\% & 72.2\% (260/360) & 50.8\% & \textbf{97.5\%} & 15 & 0.0\% \\
+ & Arm C (QUILL) & 60.8\% & 85.8\% & 90.8\% & 79.2\% (285/360) & 45.8\% & 90.6\% & 11 & 0.0\% \\
+\multicolumn{10}{@{}l}{\scriptsize \emph{Paired tests (1b):} \textbf{QUILL vs.\ Guessed: +6.9 pts} [+2.5, +11.7] (Delivery: +26.7 pts, 15--0); \textbf{QUILL vs.\ Clicks: $-$2.8 pts} [$-$6.1, +0.6] (n.s.); \textbf{Guessed vs.\ Clicks: $-$9.7 pts} [$-$14.7, $-$5.3].} \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{1c: 72 Demos}\\(Dense CoT, 2 Seeds)}}
+ & Arm A (Clicks only) & \textbf{65.0\%} & \textbf{80.8\%} & \textbf{94.2\%} & \textbf{80.0\% (288/360)} & \textbf{55.8\%} & 83.3\% & 5 & 0.0\% \\
+ & Arm B (Dense) & 4.2\% & 0.0\% & 43.3\% & 15.8\% (57/360) & 8.3\% & \textbf{98.9\%} & 298 & \textbf{100.0\%} \\
+ & Arm C (Dense) & 27.5\% & 25.8\% & 55.8\% & 36.4\% (131/360) & 10.8\% & 96.1\% & 199 & \textbf{100.0\%} \\
+\multicolumn{10}{@{}l}{\scriptsize \emph{Paired tests (1c):} \textbf{QUILL vs.\ Guessed: +20.6 pts} [+16.1, +25.3], $p<10^{-11}$ (46--2). Accuracy when episodes finished: Clicks 81.1\%, Guessed 91.9\% (57/62), QUILL 81.4\% (131/161).} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Stage 1--2 Data Collection, Pre-Training Headroom, and Qualitative Audit}
-\paragraph{Frozen Demonstration & Interview Corpora (24 and 72 Traces).}
-Using four parallel headless Chrome workers on \texttt{splits/train-public.jsonl}, Stage~1 recorded \textbf{72/72 passing, leak-free GPT-5.4 demonstrations} (24 \texttt{D}, 24 \texttt{S1}, 24 \texttt{A1}; total Stage~1 spend \textbf{\$12.05}, with the first 24 balanced traces costing \$3.85). Stage~2 ran the v3 Selective Observer and matched Exporter across all 72 traces for \textbf{\$10.85 total} (\$3.70 for the 24-trace subset). All \textbf{72/72 traces passed \texttt{auditExportBundle()}} with \textbf{0 post-action leaks} and \textbf{0 context overflows}, yielding \textbf{1,023 matched action examples} and \textbf{216 annotated decision steps} per arm (337 examples / 72 notes in the 24-trace subset; exact 3.0 questions/trace; max 4,863 / 8,192 real \texttt{Qwen/Qwen3.5-4B} tokens).
-
-\paragraph{Pre-Training Dev Headroom (Inference-Time Upper Bound).}
-Before launching LoRA training, we verified non-saturated headroom on the cleaned v2 36-case Dev split (\texttt{splits/dev-public.jsonl}; Table~\ref{tab:dev-diag}). In the direct-note diagnostic (\texttt{qwen/qwen3.5-9b}, \$0.0127, 0 malformed JSON across 108 calls), supplying expert rules (\textbf{Arm~C}) reached \textbf{29/36 (80.6\%)}, outperforming both no-note \textbf{Arm~A (18/36, 50.0\%, +30.6\,pp)} and trace-only \textbf{Arm~B (11/36, 30.6\%, +50.0\,pp)} across \emph{all three workflows}. In the live multi-step browser simulator, the untrained \texttt{Qwen/Qwen3.5-4B} base model scored \textbf{0/6 (0.0\%)} while executing \textbf{114/120 (95.0\%)} valid UI controls with 0 \texttt{<think>} leaks.
-
 \begin{table}[t]
 \centering
-\caption{Pre-training headroom diagnostics on cleaned v2 unseen Dev cases (\texttt{splits/dev-public.jsonl}). Direct-note diagnostic uses \texttt{qwen/qwen3.5-9b} (36 cases, 0 malformed JSON); zero-shot browser baseline evaluates untrained \texttt{Qwen/Qwen3.5-4B} via \texttt{AlderDeskSimulator} (6 anchor/switch cases, max 20 steps).}
-\label{tab:dev-diag}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccc@{}}
-\toprule
-\textbf{Diagnostic} & \textbf{Condition} & \textbf{D} & \textbf{S1} & \textbf{A1} & \textbf{Overall} & \textbf{Valid UI/JSON} \\
-\midrule
-Direct-Note (\texttt{9B}, 36 Dev) & Arm A (No note) & 4/12 (sw 1/4) & 4/12 (sw 0/4) & 10/12 (sw 3/4) & 18/36 (50.0\%) & 36/36 \\
-Direct-Note (\texttt{9B}, 36 Dev) & Arm B (Reconstructed) & 3/12 (sw 1/4) & 2/12 (sw 0/4) & 6/12 (sw 2/4) & 11/36 (30.6\%) & 36/36 \\
-Direct-Note (\texttt{9B}, 36 Dev) & Arm C (Expert note) & \textbf{7/12} (sw 2/4) & \textbf{10/12} (sw 2/4) & \textbf{12/12} (sw 4/4) & \textbf{29/36 (80.6\%)} & 36/36 \\
-\midrule
-Browser Sim (\texttt{4B}, 6 Dev) & Zero-shot base model & 0/2 & 0/2 & 0/2 & 0/6 (0.0\%) & 114/120 (95\%) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-\paragraph{Qualitative Comparison of Elicited Notes.}
-Table~\ref{tab:qualitative} displays verbatim Arm~B vs.\ Arm~C notes exported from Stage~2 on identical prefixes and questions. Arm~B frequently focuses on superficial UI state (\texttt{TRAIN-D-01}), abstains with \emph{``Uncertain''} when document precedence is not explicit (\texttt{TRAIN-S1-02}), or offers generic restatements (\texttt{TRAIN-A1-01}), whereas Arm~C articulates actionable operational criteria.
-
-\begin{table}[t]
-\centering
-\caption{Verbatim Stage~2 matched pre-action decision notes exported for Arm~B (trace-only reconstruction) vs.\ Arm~C (expert replay interview) on identical prefixes and questions (\texttt{Study1/stage2-observer/*/exports/audit.jsonl}).}
+\caption{Verbatim explanations generated on identical recorded clicks and questions. Passive guessing often focuses on superficial UI details or abstains, while QUILL captures the unwritten business rule.}
 \label{tab:qualitative}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}p{1.45cm}p{2.6cm}p{4.3cm}p{4.3cm}@{}}
+\begin{tabular}{@{}p{1.45cm}p{2.45cm}p{4.35cm}p{4.35cm}@{}}
 \toprule
-\textbf{Trace / Step} & \textbf{Observer Question} & \textbf{Arm B (Trace-Only)} & \textbf{Arm C (Expert Interview)} \\
+\textbf{Workflow} & \textbf{Question Asked} & \textbf{Arm B (Guessed from Clicks)} & \textbf{Arm C (QUILL Interview)} \\
 \midrule
-\texttt{TRAIN-D-01} Step 15 & What missing cue would have kept you from selecting Reserve a transfer yet? & ``The only visible blocker is that the transfer-quantity field is still blank; Reserve a transfer applies only after entering a transferable amount, and it is unclear whether any return option is also required.'' & ``Only if the form lacked visible transfer quantity or return details would selecting Reserve a transfer be premature, since the policy-supported zero-fee shuttle exception depended on arranging just the uncovered shortage; no uncertainty was stated.'' \\
+Delivery (Step 15) & What missing cue would keep you from reserving a transfer? & ``The only visible blocker is that the transfer-quantity field is still blank; ... unclear whether any return option is also required.'' & ``Only if transfer quantity or return details were missing, since the policy-supported zero-fee shuttle exception depended on covering just the uncovered shortage.'' \\
 \midrule
-\texttt{TRAIN-S1-02} Step 1 & What cue would make the linked scope document unreliable enough to verify scope elsewhere first? & ``Uncertain: available pre-action evidence does not determine the governing rule.'' & ``A linked scope document would be unreliable if it were not clearly marked released, such as a draft or superseded planning document, or if it conflicted with approval limits.'' \\
-\midrule
-\texttt{TRAIN-A1-01} Step 4 & If DEL-3005 listed a temporary delegation entry, how would your next action change? & ``A temporary delegation entry in the authority register would be the decisive cue; if it affected approval coverage for the same property and amount, the next action would shift from checking authority to choosing the corresponding disposition...'' & ``A visible temporary delegation entry in the authority register would trigger the exception to default authority, so the next action would be to open and verify that delegation's coverage before resolving the request.'' \\
+Supplier (Step 1) & What cue would make the linked room scope unreliable? & ``Uncertain: available pre-action evidence does not determine the governing rule.'' & ``A linked scope document would be unreliable if it were not clearly marked released, such as a draft or superseded plan, or if it conflicted with approval limits.'' \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{LoRA Dress Rehearsal and Token-1 Sparsity Diagnosis}
-\label{sec:dress}
-In an initial 6-trace Arm~C pilot (106 examples, 17 annotated), uniform \texttt{per\_example} loss ($\text{lr}=10^{-4}$, 2 epochs) drove action NLL to $0.02\text{--}0.14$ while annotated note NLL stalled at $1.76$ with 0/2 notes emitted at greedy decode. Switching to \texttt{per\_token} loss with $3\times$ selected-step weight ($\text{lr}=2\times 10^{-4}$, 3 epochs) drove note NLL from $3.49 \to 0.41$ and passed completely unseen \texttt{S1/S3} live in headless Chrome (27/27 valid JSON, 0 \texttt{<think>} leaks). However, as established in \S\ref{sec:methods}, scaling to 24 traces on the 36-case Dev split showed that forcing \texttt{--prefill-note} on every step triggered premature 6-step resolution jumps, leading us to lock unforced free-decode (\texttt{--no-prefill}, $\le 40$ steps) for all Sealed Test evaluations and to explicitly test Dense-CoT as Study~1c.
+\paragraph{1. Real expert answers beat guessed explanations in every regime (4 for 4), while guessing hurts training.}
+Across all four settings in Table~\ref{tab:study1-main}, QUILL (Arm~C) decisively outperformed guessed rationales (Arm~B): by +50.0 points in the inference-time check, \textbf{+13.9 points} in 24-demo fine-tuning ($p=0.0002$), \textbf{+6.9 points} at 72 demos (positive on both seeds and a sweeping 15--0 family win on Delivery Disruptions, +26.7 points), and \textbf{+20.6 points} under Dense CoT ($p < 10^{-11}$). Equally striking, \textbf{training on guessed explanations consistently performed worse than training on clicks alone}---dropping accuracy by 8.9 points at 24 demos ($p=0.043$) and 9.7 points at 72 demos (producing 85 wrong plans vs.\ 65 for clicks-only). When a passive model invents a plausible-sounding but incorrect rationale (Table~\ref{tab:qualitative}), it actively misleads the student. Real expert answers erase that penalty (64 wrong plans).
 
-\subsection{Study 1 Results: Scale, CoT Format, and Chrome Verification}
-\label{sec:study1-results}
-Table~\ref{tab:study1-main} presents our complete Study~1 results on the locked 60-family (180-case) Sealed Test across all three training regimes (2,700 total episodes; 0 malformed JSON across all runs), and Table~\ref{tab:study1-avail} details the per-availability slice breakdown.
+\paragraph{2. QUILL beats clicks-only in low data and on unseen rules, while clicks-only catches up at $3\times$ repetition.}
+With 24 demonstrations (only 2 examples per core pattern), QUILL reached \textbf{82.2\%} vs.\ \textbf{77.2\%} for clicks-only (+5.0 points, cutting wrong plans from 41 to 31 and lifting evidence-checking by +11.1 points). When we tripled the dataset to 72 demonstrations (6 repetitions per core pattern), pure click imitation memorized the more routine workflows---hitting 95.0\% on Approvals and 84.2\% on Supplier Selection---and caught up overall (81.9\% vs.\ 79.2\% QUILL; the $-2.8$-point gap is statistically indistinguishable from a tie, $p=0.263$, and is explained entirely by 11 step-limit timeouts on QUILL vs.\ 0 on clicks-only; when both finished, accuracy was virtually identical at 81.9\% vs.\ 81.7\%). Crucially, even at 72 demos, QUILL still checked governing evidence \textbf{9.2 points more reliably} (90.6\% vs.\ 81.4\%) and beat clicks-only on the hardest unseen rule combinations at \emph{both} scales---including hidden setup-fee math (+13.3 pts at 24 demos; +6.7 pts at 72 demos) and expiring sister-hotel reservations (+13.3 pts at 24 demos; +3.3 pts at 72 demos; Appendix Table~\ref{tab:study1-avail}).
 
-\begin{table}[t]
-\centering
-\caption{Study~1 locked 60-family (180-case) Sealed Test results (\texttt{Qwen/Qwen3.5-4B}, symmetric unforced free-decode \texttt{--no-prefill}, $T=0$, max 40 steps, 0 malformed JSON). Study~1a reports Seed~42 (180 cases/arm); Study~1b and 1c average Seeds $\{42, 137\}$ (360 arm-cases/arm). Study~1c re-evaluates Arm~A on the 100\%-Chrome-exact simulator. All paired contrasts are computed at the 60 independent family level.}
-\label{tab:study1-main}
-\setlength{\tabcolsep}{3.5pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}llccccccccc@{}}
-\toprule
-\textbf{Regime} & \textbf{Arm} & \textbf{D} & \textbf{S1} & \textbf{A1} & \textbf{Overall} & \textbf{Switch} & \textbf{All-3} & \textbf{Evid.} & \textbf{TO} & \textbf{Notes} \\
-\midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{1a: 24t Sparse}\\(Seed 42, 3 ep)}}
- & Arm A (Action) & 58.3\% & 80.0\% & 93.3\% & 77.2\% (139/180) & 65.0\% & 51.7\% & 80.6\% & 0 & 0.0\% \\
- & Arm B (Recon.) & 25.0\% & 81.7\% & \textbf{98.3\%} & 68.3\% (123/180) & 66.7\% & 55.0\% & 91.1\% & 0 & 0.0\% \\
- & Arm C (Expert) & \textbf{58.3\%} & \textbf{91.7\%} & 96.7\% & \textbf{82.2\% (148/180)} & \textbf{66.7\%} & \textbf{56.7\%} & \textbf{91.7\%} & 1 & 0.0\% \\
-\multicolumn{11}{@{}l}{\scriptsize \emph{Contrasts (1a):} \textbf{C$-$B: +13.9\,pp} [+8.9, +18.9] (22W/3L, $p=0.000157$); \textbf{C$-$A: +5.0\,pp} [0.0, +10.6] (9W/4L, $p=0.267$); \textbf{B$-$A: $-$8.9\,pp} [$-$13.9, $-$3.9] ($p=0.043$).} \\
-\midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{1b: 72t Sparse}\\(2 Seeds, 2 ep)}}
- & Arm A (Action) & \textbf{66.7\%} & 84.2\% & \textbf{95.0\%} & \textbf{81.9\% (295/360)} & \textbf{70.8\%} & \textbf{58.3\%} & 81.4\% & 0 & 0.0\% \\
- & Arm B (Recon.) & 34.2\% & \textbf{88.3\%} & 94.2\% & 72.2\% (260/360) & 60.8\% & 50.8\% & \textbf{97.5\%} & 15 & 0.0\% \\
- & Arm C (Expert) & 60.8\% & 85.8\% & 90.8\% & 79.2\% (285/360) & 55.0\% & 45.8\% & 90.6\% & 11 & 0.0\% \\
-\multicolumn{11}{@{}l}{\scriptsize \emph{Contrasts (1b):} \textbf{C$-$B: +6.9\,pp} [+2.5, +11.7] (20W/10L, $p=0.099$; \texttt{D}: +26.7\,pp, 15W/0L); \textbf{C$-$A: $-$2.8\,pp} [$-$6.1, +0.6] ($p=0.263$); \textbf{B$-$A: $-$9.7\,pp} [$-$14.7, $-$5.3].} \\
-\midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{1c: 72t Dense-CoT}\\(2 Seeds, Chrome-sim)}}
- & Arm A (Action) & \textbf{65.0\%} & \textbf{80.8\%} & \textbf{94.2\%} & \textbf{80.0\% (288/360)} & \textbf{70.0\%} & \textbf{55.8\%} & 83.3\% & 5 & 0.0\% \\
- & Arm B (Dense) & 4.2\% & 0.0\% & 43.3\% & 15.8\% (57/360) & 20.0\% & 8.3\% & \textbf{98.9\%} & 298 & \textbf{100.0\%} \\
- & Arm C (Dense) & 27.5\% & 25.8\% & 55.8\% & 36.4\% (131/360) & 30.0\% & 10.8\% & 96.1\% & 199 & \textbf{100.0\%} \\
-\multicolumn{11}{@{}l}{\scriptsize \emph{Contrasts (1c):} \textbf{C$-$B: +20.6\,pp} [+16.1, +25.3] (46W/2L, $p<10^{-11}$; 0 losses on \texttt{D} \& \texttt{S1}); finished-episode acc: A 81.1\%, B 91.9\% (57/62), C 81.4\% (131/161).} \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+\paragraph{3. The SFT Formatting Dilemma: Why naive dense CoT backfired (Study~1c).}
+Why didn't 72-demo QUILL capture the full +30.6-point gain seen in the inference-time upper bound? Under sparse-note fine-tuning (Study~1b), only 21\% of training steps included a note, so at test time greedy decoding always skipped the note and jumped straight to clicking (\textbf{0.0\% notes emitted} across 6,624 steps) while spending over half of training capacity fitting notes it never spoke aloud.
 
-\begin{table}[t]
-\centering
-\caption{Study~1 per-availability accuracy on the locked 60-family Sealed Test split (Sparse-Note 24-trace Seed~42 vs.\ 72-trace 2-seed mean). Arm~C outperforms both Arm~A and Arm~B on held-out \texttt{inferable} and \texttt{expert\_dependent} slices at both data scales.}
-\label{tab:study1-avail}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lc|ccc|ccc@{}}
-\toprule
- & & \multicolumn{3}{c|}{\textbf{Study 1a: 24-Trace Sparse (Seed 42)}} & \multicolumn{3}{c}{\textbf{Study 1b: 72-Trace Sparse (2 Seeds)}} \\
-\textbf{Availability Slice} & \textbf{Fam.} & \textbf{Arm A} & \textbf{Arm B} & \textbf{Arm C} & \textbf{Arm A} & \textbf{Arm B} & \textbf{Arm C} \\
-\midrule
-\texttt{documented} (held-out delegate) & 5 & 80.0\% & \textbf{100.0\%} & 86.7\% & 80.0\% & \textbf{90.0\%} & 70.0\% \\
-\texttt{inferable} (setup fees / drops / amend.) & 15 & 60.0\% & 53.3\% & \textbf{73.3\%} & 72.2\% & 61.1\% & \textbf{78.9\%} \\
-\texttt{ambiguous} (competing core rules) & 20 & \textbf{91.7\%} & 80.0\% & \textbf{91.7\%} & 91.7\% & 85.8\% & \textbf{92.5\%} \\
-\texttt{expert\_dependent} (expiring resv.) & 5 & 33.3\% & 20.0\% & \textbf{46.7\%} & 33.3\% & 30.0\% & \textbf{36.7\%} \\
-\texttt{underdetermined} (clarify holds) & 15 & \textbf{88.9\%} & 73.3\% & \textbf{88.9\%} & \textbf{95.6\%} & 73.3\% & 78.9\% \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
+In Study~1c, we tested the obvious fix: fill the other 79\% of routine navigation clicks with short generic cues so 100\% of steps included a note. That worked on the symptom---live note generation jumped from 0\% to \textbf{100.0\%} and evidence-checking hit \textbf{96.1--98.9\%}---but overall accuracy collapsed to 36.4\% (QUILL) and 15.8\% (Guessed). Tracing a Dev episode step by step revealed a surprisingly clean cause: because 79\% of steps began with two highly predictable navigation phrases (\emph{``Inspect linked record...''}, \emph{``Open area list...''}) \emph{before} choosing an action, greedy decoding kept generating those routine phrases first, which then pushed the model to click yet another record instead of opening \emph{Resolve request}. Over half of QUILL episodes (55.3\%) and 82.8\% of Guessed episodes looped until the 40-step limit. Whenever they \emph{did} reach the resolution form, accuracy remained strong (81.4\% QUILL, 91.9\% Guessed), and QUILL escaped the browsing loop $2.6\times$ more often than Guessed.
 
-\paragraph{Finding 1: Expert Interviews Consistently Beat Trace-Only Reconstruction (4/4 Regimes).}
-Across every evaluation---from the inference-time diagnostic (+50.0\,pp) to 24-trace SFT (+13.9\,pp, $p=0.000157$), 72-trace SFT (+6.9\,pp, 95\% CI [+2.5, +11.7], positive on both seeds: +3.9\,pp on Seed~42 and +10.0\,pp on Seed~137, with \textbf{15W/0L = +26.7\,pp} on Workflow~\texttt{D}), and 72-trace Dense-CoT (+20.6\,pp, 46W/2L, $p < 10^{-11}$)---Arm~C substantially outperforms Arm~B. Conversely, \textbf{Arm~B actively degrades SFT accuracy relative to pure action imitation} ($-8.9$\,pp at 24 traces, $p=0.043$; $-9.7$\,pp at 72 traces, 95\% CI [$-14.7$, $-5.3$]), demonstrating that plausible-sounding trace-only rationales corrupt the student's decision boundary (85 wrong plans vs.\ 65 for Arm~A at 72 traces), whereas elicited expert rationales eliminate that penalty (64 wrong plans).
+\paragraph{Live Chrome Audit.}
+Running 72-demo Seed~42 directly inside real headless Chromium across 30 balanced Sealed Test tasks (90 episodes) confirmed 100\% leak-free recording isolation, zero stray thinking tokens, and zero emitted sparse notes (Arm~A 24/30, Arm~B 24/30, Arm~C 21/30), while validating our 100\% byte-for-byte simulator match.
 
-\paragraph{Finding 2: Data Scale and Slice Concentration Against Action Imitation (\texttt{C vs.\ A}).}
-In the low-data regime (Study~1a, 24 demos = 2 per core pattern), Arm~C beats Arm~A by \textbf{+5.0\,pp} (82.2\% vs.\ 77.2\%, 31 vs.\ 41 wrong plans, +11.1\,pp evidence completeness). At $3\times$ scale (Study~1b, 72 demos = 6 per core pattern), Arm~A catches up overall (81.9\% vs.\ 79.2\% Arm~C; $-2.8$\,pp, n.s., $p=0.263$) because pure action imitation near-saturates the lower-complexity \texttt{A1} (95.0\%) and \texttt{S1} (84.2\%) workflows. Even at 72 demos, however, the entire $-2.8$\,pp difference equals Arm~C's 11 step-limit timeouts (11/360 = 3.1\,pp; finished-episode accuracy is 81.9\% A vs.\ 81.7\% C, with Arm~C making fewer wrong plans: 64 vs.\ 65), and Arm~C maintains higher pre-commitment evidence checking (\textbf{90.6\% vs.\ 81.4\%}, +9.2\,pp) while outperforming Arm~A on held-out \textbf{\texttt{inferable} (+6.7\,pp)}, \textbf{\texttt{expert\_dependent} (+3.3\,pp)}, and \textbf{\texttt{ambiguous} (+0.8\,pp)} slices (Table~\ref{tab:study1-avail}).
+\subsection{Study 2: Which Questioning Strategy Works Best?}
+\label{sec:study2}
 
-\paragraph{Finding 3: The Sparse-Suppression vs.\ Boilerplate-Attractor Dilemma (Study~1c).}
-Study~1b and Study~1c expose a sharp mechanistic tradeoff in multi-step agent SFT. Under Sparse-Note SFT (Study~1b), free-decode emits \textbf{0.0\% notes} (0/6,624 steps), restricting Arm~C to implicit representation learning while spending 53.9\% of target-token gradient fitting notes. Padding the 807 routine steps with deterministic navigation cues (Study~1c) immediately restored \textbf{100.0\% native free-decode note emission} (11,567/11,567 Arm~C; 12,851/12,851 Arm~B) and drove evidence completeness to \textbf{96.1--98.9\%}, yet collapsed overall accuracy to 36.4\% (Arm~C) and 15.8\% (Arm~B). Tracing \texttt{DEV-D-01-anchor} step-by-step revealed the exact cause: because 79\% of steps began with two low-entropy canned navigation cues (\emph{``Inspect linked record...''}, \emph{``Open area list...''}) \emph{before} \texttt{"control"}, greedy decoding emitted a navigation cue first and autoregressively conditioned on it to click another navigation button instead of \emph{Resolve request} (55.3\% timeouts on Arm~C, 82.8\% on Arm~B). Whenever Dense-CoT models broke out to \emph{Resolve request}, accuracy remained high (\textbf{81.4\%} Arm~C, \textbf{91.9\%} Arm~B vs.\ 81.1\% Arm~A), and Arm~C broke out $2.6\times$ more often than Arm~B (44.7\% vs.\ 17.2\%).
+In Study~1, we used a single questioning strategy (\emph{rule-pair discrimination}), which used up all 3 questions on every demonstration. In Study~2, we kept the exact same 24 recorded demonstrations, expert brief, and 2-epoch LoRA training fixed, and compared four ways of choosing \emph{which} 0--3 clicks to ask about (\$22.14 total interviewing spend; 0 leaks).
 
-\paragraph{30-Task Live Headless Chrome Verification Audit.}
-Running 72-trace Sparse-Note Seed~42 live inside headless Chromium across 30 balanced Sealed Test tasks (90 episodes, 1,626 steps) verified \textbf{90/90 (100\%) leak-free session isolation}, \textbf{0 \texttt{<think>} leaks}, and 0 emitted notes across all three sparse-note arms (Arm~A: 24/30 [80.0\%], ev=27/30; Arm~B: 24/30 [80.0\%], ev=30/30; Arm~C: 21/30 [70.0\%], ev=25/30). Replaying all 90 Chromium logs against our updated \texttt{browser\_sim.mjs} proved \textbf{90/90 episodes (1,626/1,626 steps = 100.00\%) byte-for-byte identical \texttt{studentInput} JSON} and \textbf{30/30 exact pass and step agreement} on Arm~A Seed~42.
-
-\subsection{Study 2 Results: Comparing Four Selective Questioning Policies}
-\label{sec:study2-results}
-Running our three new Study~2 policies (\texttt{uncertainty}, \texttt{expertise}, \texttt{transfer}) on the 24 frozen Stage~1 traces (reusing \texttt{hypothesis\_discrimination} at \$0.00) completed 72/72 policy-traces with \textbf{0 leaks} and \textbf{0 validation issues} for \textbf{\$22.14} total OpenRouter spend. Table~\ref{tab:study2-diag} shows that the four policies select genuinely distinct interview points on identical demonstrations: every pairwise asked-step Jaccard overlap is below $0.38$ ($0.048\text{--}0.374$), and question counts span from 37 (\texttt{transfer}, 1.54/trace) to 72 (\texttt{hypothesis\_discrimination}, 3.00/trace).
-
-\begin{table}[t]
-\centering
-\caption{Study~2 question-selection diagnostics and pairwise asked-step Jaccard overlap matrix across the 24 frozen demonstrations (337 identical pre-action steps/policy, 0 leaks, 0 diagnostic flags).}
-\label{tab:study2-diag}
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lcccc|cccc@{}}
-\toprule
- & & & & & \multicolumn{4}{c}{\textbf{Pairwise Asked-Step Jaccard (Shared Steps)}} \\
-\textbf{Study~2 Policy} & \textbf{Qs (Q/tr)} & \textbf{Inv/Dec} & \textbf{Spend} & \textbf{Leaks} & \textbf{Hyp.} & \textbf{Unc.} & \textbf{Exp.} & \textbf{Xfr.} \\
-\midrule
-\texttt{hypothesis\_discrimination} & 72 (3.00) & 48 / 24 & \$0.00* & 0 & 1.000 (72) & 0.374 (34) & 0.323 (30) & 0.112 (11) \\
-\texttt{uncertainty} (cal.\ 0.30/0.05) & 53 (2.21) & 37 / 16 & \$6.56 & 0 & 0.374 (34) & 1.000 (53) & 0.209 (18) & 0.154 (12) \\
-\texttt{expertise} (CDM 0.50/0.15) & 51 (2.13) & 33 / 18 & \$7.25 & 0 & 0.323 (30) & 0.209 (18) & 1.000 (51) & 0.048 (4) \\
-\texttt{transfer} (practice-bank EDR) & 37 (1.54) & 33 / 4 & \$8.33 & 0 & 0.112 (11) & 0.154 (12) & 0.048 (4) & 1.000 (37) \\
-\bottomrule
-\end{tabular}%
-}
-\end{table}
-
-Table~\ref{tab:study2-main} reports the locked 180-case Sealed Test evaluation across all 8 matched Study~2 adapters (4 policies $\times$ Seeds $\{42, 137\}$ = 1,440 episodes, 2-epoch Sparse-Note LoRA SFT, 100\%-Chrome-exact simulator). We observe a clean, statistically decisive ranking:
+First, the four strategies genuinely asked about \emph{different} moments: pairwise overlap between the exact steps selected by any two policies ranged from just \textbf{4.8\%} (transfer vs.\ expertise) to \textbf{37.4\%} (rule-pair vs.\ uncertainty; Appendix Table~\ref{tab:study2-diag}). Next, evaluating all four strategies across two training seeds on the locked 180-case Sealed Test (1,440 episodes total; Table~\ref{tab:study2-main}) revealed a clear, statistically strong ranking:
 \[
-\textbf{\texttt{uncertainty} (73.6\%)} \;>\; \textbf{\texttt{transfer} (67.8\%)} \;>\; \textbf{\texttt{expertise} (60.8\%)} \;\approx\; \textbf{\texttt{hypothesis\_discrimination} (60.3\%)},
+\textbf{Uncertainty (73.6\%)} \;>\; \textbf{Transfer (67.8\%)} \;>\; \textbf{Expertise / CDM (60.8\%)} \;\approx\; \textbf{Rule Pairs (60.3\%)}.
 \]
-with \textbf{5 of 6 pairwise contrasts statistically significant ($p < 0.033$)}:
-\begin{itemize}
-    \item \textbf{\texttt{uncertainty} wins on both seeds and all three workflows:} Scoring \textbf{265/360 (73.6\%)} (Seed~42: 75.6\%, Seed~137: 71.7\%) with \textbf{0 timeouts}, \texttt{uncertainty} beats \texttt{hypothesis\_discrimination} by \textbf{+13.3\,pp} (95\% CI [+8.1, +18.6], 80W/32L, \textbf{$p = 0.000007$}), \texttt{expertise} by \textbf{+12.8\,pp} (95\% CI [+8.1, +17.8], 77W/31L, \textbf{$p = 0.000011$}), and \texttt{transfer} by \textbf{+5.8\,pp} (95\% CI [+1.9, +9.7], 46W/25L, \textbf{$p = 0.017$}). It also leads on 4 of 5 availability slices (\texttt{documented} 66.7\%, \texttt{inferable} 74.4\%, \texttt{ambiguous} 85.8\%, \texttt{underdetermined} 74.4\%).
-    \item \textbf{\texttt{transfer} delivers the highest accuracy per question:} With only \textbf{37 questions} (nearly half of \texttt{hypothesis\_discrimination}'s 72), \texttt{transfer} reaches \textbf{244/360 (67.8\%)}, significantly beating both \texttt{hypothesis\_discrimination} (\textbf{+7.5\,pp}, 67W/40L, $p=0.0116$) and \texttt{expertise} (\textbf{+6.9\,pp}, 76W/51L, $p=0.0328$).
-    \item \textbf{More questions $\neq$ better SFT:} \texttt{hypothesis\_discrimination} exhausted its 3-question cap on every single trace (72/72), driving pre-commitment evidence completeness to an exceptional \textbf{98.3\% (354/360)} and earning the top score on held-out \texttt{expert\_dependent} (33.3\%) and \texttt{switch} (57.5\%) slices, but under 2-epoch \texttt{per\_token} SFT this heavy note-token load induced \textbf{29 timeouts} and depressed \texttt{D} completion (20.8\%).
-\end{itemize}
 
 \begin{table}[t]
 \centering
-\caption{Study~2 locked 60-family (180-case) Sealed Test results across all four questioning policies (24 frozen demos, matched 2-epoch Sparse-Note LoRA SFT, Seeds $\{42, 137\}$ = 360 cases/policy = 1,440 episodes, 100\%-Chrome-exact simulator) and all 6 pairwise family-level contrasts.}
+\caption{\textbf{Study~2 results} across four questioning strategies on the exact same 24 frozen demos (matched 2-epoch \texttt{Qwen/Qwen3.5-4B} LoRA, two seeds = 360 cases/policy = 1,440 locked Sealed Test episodes, 100\%-Chrome-exact simulator). Five of six pairwise contrasts are statistically significant ($p < 0.033$).}
 \label{tab:study2-main}
 \setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lccccccccc@{}}
 \toprule
-\textbf{Study~2 Policy} & \textbf{Qs} & \textbf{Overall (360)} & \textbf{s42 / s137} & \textbf{All-3} & \textbf{Evid.} & \textbf{TO} & \textbf{D} & \textbf{S1} & \textbf{A1} \\
+\textbf{Questioning Policy} & \textbf{Questions (per task)} & \textbf{Overall (360)} & \textbf{Seed 42 / 137} & \textbf{All-3 Fam.} & \textbf{Evidence} & \textbf{Timeouts} & \textbf{Delivery} & \textbf{Supplier} & \textbf{Approval} \\
 \midrule
-\textbf{\texttt{uncertainty}} & 53 & \textbf{73.6\% (265/360)} & \textbf{75.6 / 71.7} & \textbf{44.2\%} & 76.9\% & \textbf{0} & \textbf{44.2\%} & \textbf{85.8\%} & \textbf{90.8\%} \\
-\textbf{\texttt{transfer}} & \textbf{37} & 67.8\% (244/360) & 69.4 / 66.1 & 39.2\% & 72.2\% & 4 & 35.0\% & 84.2\% & 84.2\% \\
-\texttt{expertise} (CDM) & 51 & 60.8\% (219/360) & 57.2 / 64.4 & 26.7\% & 80.0\% & 4 & \textbf{44.2\%} & 82.5\% & 55.8\% \\
-\texttt{hypothesis\_discrimination} & 72 & 60.3\% (217/360) & 65.6 / 55.0 & 40.8\% & \textbf{98.3\%} & 29 & 20.8\% & 85.0\% & 75.0\% \\
+\textbf{Uncertainty} & 53 (2.2) & \textbf{73.6\% (265/360)} & \textbf{75.6 / 71.7} & \textbf{44.2\%} & 76.9\% & \textbf{0} & \textbf{44.2\%} & \textbf{85.8\%} & \textbf{90.8\%} \\
+\textbf{Transfer} & \textbf{37 (1.5)} & 67.8\% (244/360) & 69.4 / 66.1 & 39.2\% & 72.2\% & 4 & 35.0\% & 84.2\% & 84.2\% \\
+Expertise (CDM) & 51 (2.1) & 60.8\% (219/360) & 57.2 / 64.4 & 26.7\% & 80.0\% & 4 & \textbf{44.2\%} & 82.5\% & 55.8\% \\
+Rule Pairs (Study~1) & 72 (3.0) & 60.3\% (217/360) & 65.6 / 55.0 & 40.8\% & \textbf{98.3\%} & 29 & 20.8\% & 85.0\% & 75.0\% \\
 \midrule
-\multicolumn{10}{@{}l}{\scriptsize \textbf{All 6 Pairwise Contrasts (60 families $\times$ 2 seeds):}} \\
-\multicolumn{10}{@{}l}{\scriptsize \texttt{unc} vs.\ \texttt{hyp}: \textbf{+13.3\,pp} [+8.1, +18.6] (80W/32L, $\mathbf{p=0.000007}$); \quad \texttt{unc} vs.\ \texttt{exp}: \textbf{+12.8\,pp} [+8.1, +17.8] (77W/31L, $\mathbf{p=0.000011}$);} \\
-\multicolumn{10}{@{}l}{\scriptsize \texttt{unc} vs.\ \texttt{xfr}: \textbf{+5.8\,pp} [+1.9, +9.7] (46W/25L, $\mathbf{p=0.0170}$); \quad \texttt{xfr} vs.\ \texttt{hyp}: \textbf{+7.5\,pp} [+2.2, +12.8] (67W/40L, $\mathbf{p=0.0116}$);} \\
-\multicolumn{10}{@{}l}{\scriptsize \texttt{xfr} vs.\ \texttt{exp}: \textbf{+6.9\,pp} [+1.9, +11.9] (76W/51L, $\mathbf{p=0.0328}$); \quad \texttt{hyp} vs.\ \texttt{exp}: $-$0.6\,pp [$-$6.1, +5.0] (60W/62L, $p=0.928$).} \\
+\multicolumn{10}{@{}l}{\scriptsize \textbf{Paired family contrasts (60 families $\times$ 2 seeds, exact McNemar $p$):} Uncertainty vs.\ Rule Pairs: \textbf{+13.3 pts} [+8.1, +18.6], $\mathbf{p=0.000007}$;} \\
+\multicolumn{10}{@{}l}{\scriptsize Uncertainty vs.\ CDM: \textbf{+12.8 pts} [+8.1, +17.8], $\mathbf{p=0.000011}$; Uncertainty vs.\ Transfer: \textbf{+5.8 pts} [+1.9, +9.7], $\mathbf{p=0.017}$; Transfer vs.\ Rule Pairs: \textbf{+7.5 pts}, $\mathbf{p=0.012}$;} \\
+\multicolumn{10}{@{}l}{\scriptsize Transfer vs.\ CDM: \textbf{+6.9 pts}, $\mathbf{p=0.033}$; Rule Pairs vs.\ CDM: $-$0.6 pts ($p=0.928$, tie).} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-% =============================================================================
-\section{Discussion \& Conclusion}
-\label{sec:discussion}
-% =============================================================================
-
-\paragraph{Why Expert Rationales Beat Reconstruction---Yet Don't Automatically Beat Action Cloning at Scale.}
-Our paired studies yield a nuanced, actionable picture of learning from sparse expert interviews. First, \textbf{tacit expert answers are genuinely irreplaceable by passive trace reconstruction}: Arm~C beat Arm~B across all four regimes (+50.0\,pp diagnostic, +13.9\,pp at 24 demos, +6.9\,pp at 72 demos, +20.6\,pp dense CoT), while Arm~B consistently \emph{hurt} SFT relative to pure action imitation ($-8.9$ to $-9.7$\,pp) by training the student on plausible-sounding misattributions. Second, why did Arm~C surpass Arm~A in the 24-demo regime (+5.0\,pp) and on hard held-out slices (\texttt{inferable} +6.7\,pp, \texttt{expert\_dependent} +3.3\,pp) yet tie/trail slightly overall at 72 demos ($-2.8$\,pp, n.s.)? Three interacting mechanisms explain this result:
+Three lessons stand out from Study~2:
 \begin{enumerate}
-    \item \textbf{Benchmark pattern repetition at 72 demos:} Repeating 4 core patterns $6\times$ each across the same 8 desk areas allowed pure action imitation to near-saturate \texttt{A1} (95.0\%) and \texttt{S1} (84.2\%), shrinking headroom to the $\sim$1/3 of test families requiring held-out rule composition.
-    \item \textbf{SFT CoT-formatting dilemma:} Unlike dense frontier-model ReAct datasets (100\% custom per-step thoughts), realistic human-style interviewing provides only 0--3 sparse notes per episode. Standard sparse SFT causes greedy decoders to suppress notes (0\% emitted) while diverting 53.9\% of gradient to note tokens, whereas filling missing steps with low-entropy navigation boilerplate traps greedy decoding in browsing loops (Study~1c).
-    \item \textbf{Questioning-policy drag in Study~1:} Study~2 directly showed that Study~1's \texttt{hypothesis\_discrimination} policy over-asked (3.00 Q/trace, 29 timeouts), lagging \texttt{uncertainty}-driven interviewing by $-13.3$\,pp ($p=7\times 10^{-6}$).
+    \item \textbf{Ask when uncertain, not as often as possible:} \emph{Uncertainty} (53 questions) finished first on \textbf{both training seeds} and \textbf{every workflow}, with \textbf{zero timeouts}, beating Study~1's max-budget \emph{Rule Pairs} policy by \textbf{+13.3 points} ($p=0.000007$) and \emph{CDM Expertise} by \textbf{+12.8 points} ($p=0.000011$).
+    \item \textbf{Practice-bank transfer delivers the highest return per question:} Asking only \textbf{37 questions}---nearly half as many as \emph{Rule Pairs}---\emph{Transfer} ranked a clear second at \textbf{67.8\%}, significantly beating both \emph{Rule Pairs} (+7.5 points, $p=0.012$) and \emph{CDM} (+6.9 points, $p=0.033$).
+    \item \textbf{Over-asking creates an exploration vs.\ completion tradeoff:} \emph{Rule Pairs} used all 72 questions (two-thirds during browsing), pushing pre-commitment evidence checking to an extraordinary \textbf{98.3\%} and scoring highest on expiring reservations (Appendix Table~\ref{tab:study2-slices})---but under 2-epoch fine-tuning that heavy note load triggered \textbf{29 timeouts} and hurt Delivery completion (20.8\%).
 \end{enumerate}
 
-\paragraph{Design Lessons and Future Work.}
-Our findings point to three concrete directions for selective-interview agent training: (1)~\emph{Targeted questioning over budget exhaustion}---selecting probes via observer surprise/uncertainty (\texttt{uncertainty}) or practice-bank disagreement reduction (\texttt{transfer}) yields higher accuracy and lower expert burden than uniform rule-pair probing; (2)~\emph{Decision-screen-gated CoT or on-policy RL}---structurally restricting rationale generation to final decision screens (\emph{Resolve request}) or following SFT with outcome-rewarded RL (GRPO/PPO) can unlock the +30.6\,pp inference-time headroom without either sparse-note suppression or navigation-boilerplate loops; and (3)~\emph{Higher rule diversity per demonstration}---future benchmarks should maximize distinct tacit policies per trace (1--2 demos per policy) rather than repeating a small pattern catalog. Finally, while our demonstrator is a simulated frontier model briefed on synthetic company conventions, our leak-free Chromium recorder and \texttt{Replay.html} export format are ready for live human-worker replication under IRB-approved consent protocols.
+% =============================================================================
+\section{Discussion, Limitations, and Future Directions}
+% =============================================================================
+
+\paragraph{What We Learned About Teaching Agents From Sparse Human Interviews.}
+Together, Study~1 and Study~2 explain both why selective interviewing is valuable and why turning sparse human rationales into stronger small agents is subtler than standard chain-of-thought distillation. First, \textbf{asking the expert beats guessing from clicks across every regime we tested}, while passive reconstruction consistently \emph{hurts} training relative to pure click imitation. When clicks underdetermine a company rule, fabricated explanations do more harm than silence.
+
+Second, our experiments explain why QUILL beat clicks-only in low data (24 demos, +5.0 points) and on unseen rule combinations, yet tied overall at 72 demos: (1)~repeating four core patterns six times each let click-imitation memorize routine workflows (95\% on Approvals), shrinking headroom to genuinely novel combinations; (2)~standard supervised fine-tuning struggles with sparse 0--3 step rationales---skipping notes entirely when left sparse, or looping on navigation when padded with generic boilerplate; and (3)~Study~2 revealed that Study~1's rule-pair questioning policy was actually our weakest selector, trailing uncertainty-based questioning by 13.3 points.
+
+\paragraph{Limitations and Path Forward.}
+Our work points directly to three concrete next steps:
+\begin{itemize}
+    \item \textbf{Better ways to train on sparse rationales:} Restricting rationale generation strictly to the final decision screen (\emph{Resolve request})---or following fine-tuning with outcome-rewarded reinforcement learning (e.g., GRPO)---can bridge the gap toward our +30.6-point inference-time upper bound without sparse suppression or browsing loops.
+    \item \textbf{Smarter questioning at lower human cost:} Selecting questions via observer uncertainty or practice-bank transfer simultaneously interrupts the expert \emph{less} and trains a more accurate student than exhausting the question budget.
+    \item \textbf{From simulated buyers to real employees:} Our benchmark uses a simulated frontier model briefed on synthetic hotel conventions rather than human specialists, and repeats a compact catalog of workflows. Future benchmarks should pack more distinct tacit policies into fewer demos, and live human-worker studies---supported directly by QUILL's local-first Chrome extension and privacy-audited replay format---are needed to measure real interruption cost, noisy human answers, and worker agency.
+\end{itemize}
 
 % =============================================================================
 \section*{Safety \& Ethical Considerations}
-\label{sec:ethics}
 % =============================================================================
-
-Following the ACL Ethics Guidelines \citep{acl2021ethics}, we explicitly analyze potential safety, data, deployment, and environmental risks of this research and the technical safeguards implemented.
-
-\paragraph{Data Provenance, Synthetic Entities, and Worker Privacy.}
-All records, hotel properties, suppliers, staff names, budgets, and historical incidents in Alder House are 100\% synthetic; no real individuals, proprietary corporate documents, or personally identifiable information (PII) were collected or processed. However, the broader paradigm---recording employee browser sessions and interviewing workers about tacit decision rules---carries significant privacy, consent, and labor-surveillance risks if deployed in real workplaces. Capturing raw screens can inadvertently expose credentials, HR data, or private communications, and recording tacit expertise raises worker-agency and labor-displacement concerns. Accordingly, our recorder enforces domain-restricted opt-in capture with explicit \emph{Start / Pause / Stop}, local-first storage, preview-before-export, automatic secret/PII redaction hooks, and three-tier isolation stripping private notes from shared artifacts. Any future human-subject extension must undergo IRB/ethics review, obtain informed opt-in consent, grant workers full review/deletion rights over recorded traces and interview answers, and separate worker identity from research exports.
-
-\paragraph{Permitted Agent Actions and Real-World Financial/Operational Risks.}
-Autonomous procurement agents operate in high-stakes financial and contractual environments where errors cause immediate real-world harm: unauthorized purchase orders, duplicate spend, breached delivery deadlines, or circumvention of financial controls. Within Alder House, we strictly bound agent authority: the buyer agent can inspect records, record recommendations, reserve authorized zero-fee internal transfers, accept pre-quoted freight strictly within delegated limits ($\le \$150$), route exceptions, and issue holds---and is explicitly graded as \emph{failing} whenever it issues a premature PO before signoff, releases funds on pending/unactivated approvals, or displaces active commitments. In real-world deployment, systems trained with this method should operate strictly in \textbf{human-in-the-loop (draft-and-recommend) mode} with deterministic policy guardrails, hard spend caps, immutable audit trails, and mandatory human signoff on external financial commitments rather than unsupervised execution.
-
-\paragraph{Faithfulness of Rationales and Inference About Individuals.}
-Because our student models can generate decision notes (\texttt{"note"}) before selecting controls, plausible-sounding rationales could induce misplaced human trust (automation bias) even when the underlying action is wrong. We mitigate this in our benchmark by grading \emph{strictly on deterministic database states and actions} (never rewarding eloquence), preserving \emph{``I cannot tell''} uncertainty rather than fabricating rules, and prohibiting inference of personal attributes or performance judgments about individual workers.
-
-\paragraph{Environmental and Computational Footprint.}
-We deliberately minimize compute by (1)~training a compact 4B parameter student via parameter-efficient LoRA (rank 16), (2)~validating every pipeline stage via \$0.00 offline mock suites before live calls, (3)~short-circuiting redundant observer LLM calls once sub-budgets are met, and (4)~using our 100\%-Chrome-exact simulator alongside a focused 30-case live Chrome verification audit. Total measured OpenRouter spend across all live experiments was \textbf{\$48.02} (\$12.05 for 72 Stage~1 demos, \$10.85 for 72-trace Study~1 interviewing, \$2.98 for the 3-trace Study~2 calibration pilot, and \$22.14 for 72 Study~2 policy-traces). Total Tinker LoRA training across all 24 matched fits (6 Study~1a, 6 Study~1b, 4 Study~1c, 8 Study~2) consumed \textbf{91.8M training tokens} (17.3M + 35.4M + 23.7M + 15.4M), plus 169.0M evaluation prompt tokens (37\% KV-cache hits) and 0.81M generated tokens across Study~1c and Study~2.
+Following ACL ethics guidelines \citep{acl2021ethics}, all companies, staff, records, and budgets in Alder House are 100\% synthetic with zero personal data. Recording workplace browser sessions in real organizations carries genuine privacy, credential-exposure, and worker-surveillance risks; QUILL therefore enforces opt-in per-tab capture with explicit Start/Pause/Stop controls, local-first storage, preview-before-export, automatic redaction of passwords/API keys/SSNs, and strict separation of private notes from shared artifacts. Any future study with human employees requires IRB review, informed consent, and full worker review/deletion rights. Because procurement errors carry real financial risk, real-world agents trained this way should operate strictly in human-in-the-loop (draft-and-recommend) mode with deterministic policy guardrails and mandatory human signoff. To prevent automation bias from plausible-sounding rationales, our benchmark grades strictly on database outcomes and preserves ``I cannot tell'' uncertainty. Compute was minimized via compact 4B LoRA fine-tuning, \$0 offline mock suites, early sub-budget skipping, and our Chrome-exact simulator: total live spend was \$48.02 on OpenRouter plus 91.8M LoRA training tokens across 24 fits (Appendix Table~\ref{tab:compute}).
 
 % =============================================================================
 \section*{Reproducibility Statement}
 % =============================================================================
-All benchmark generators, split manifests with SHA-256 hashes (\texttt{splits/splits-manifest.json}), deterministic graders, leak-isolation audits, selective observer prompts, matched Arm A/B/C exporters, Tinker LoRA training scripts (\texttt{Training/train\_tinker.py}, \texttt{run\_study1\_stage3.py}, \texttt{run\_study2\_stage3.py}), the 100\%-Chrome-exact simulator (\texttt{Training/browser\_sim.mjs}), and paired statistical evaluation code (\texttt{Training/evaluate.mjs}, \texttt{run\_study2\_stage4.mjs}) are versioned in the project repository alongside four offline \$0.00 verification suites (\texttt{Alder/verify.sh}, \texttt{Workflows/verify.sh}, \texttt{Observer/verify.sh}, \texttt{Training/verify.sh}). All random seeds (\texttt{42}, \texttt{137}, bootstrap seeds \texttt{329} and \texttt{20270501}), model identifiers (\texttt{openai/gpt-5.4}, \texttt{Qwen/Qwen3.5-4B}), prompt versions, calibrated thresholds, and Tinker checkpoint URIs are logged verbatim in per-stage manifests.
+All benchmark generators, split SHA-256 manifests (\texttt{splits/splits-manifest.json}), deterministic graders, leak audits, questioning policies, matched exporters, LoRA training/evaluation scripts, the Chrome-exact simulator, and four \$0 offline verification suites (\texttt{Alder/}, \texttt{Workflows/}, \texttt{Observer/}, \texttt{Training/}) are versioned in the repository with exact random seeds, calibrated thresholds, prompt versions, and checkpoint URIs.
 
 \bibliography{references}
 \bibliographystyle{iclr2026_conference}
 
 % =============================================================================
 \appendix
-\section{Supplementary Details (Optional Reading Beyond Page Limit)}
+\section{Benchmark Splits, Generator Audit, and Live Chrome Parity}
+\label{app:splits}
 % =============================================================================
 
-\subsection{Exact Hyperparameters and Training Configurations}
-Table~\ref{tab:hparams} summarizes the matched Tinker LoRA SFT hyperparameters across all four experimental runs (Study~1a, Study~1b, Study~1c, and Study~2).
+Table~\ref{tab:splits} details the four zero-overlap Alder House splits. An automated 288-case audit (\texttt{auditUnseenSplits}) verified 0\% cross-split overlap in properties, suppliers, staff, items, dates, and non-archive IDs, exact calendar windows, strictly factual non-spoiler prose, decorrelated shortage quantities across transfer and rush cases, 288/288 reference passes, and 288/288 wrong-shortcut rejections. Replaying all 90 live Chromium episodes from our 30-task Seed~42 audit (\texttt{Study1/stage5-chrome-audit-30-72/}) against our simulator after aligning SQLite lexicographic area ordering, \texttt{<select>} option text, and single-letter archive IDs achieved \textbf{90/90 episodes (1,626/1,626 steps = 100.00\%) byte-for-byte identical inputs} and \textbf{30/30 exact pass and step agreement} on Arm~A Seed~42.
 
 \begin{table}[h]
 \centering
-\caption{Matched Tinker LoRA SFT configurations across Study~1a, Study~1b, Study~1c, and Study~2. Within every study, all arms/policies share identical hyperparameters, prompt templates, and evaluation decoding.}
+\caption{Alder House v2.0 benchmark splits (\texttt{policyMode=general}). Sealed Test was locked prior to all training and never inspected during development.}
+\label{tab:splits}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+\textbf{Split} & \textbf{Window (2027)} & \textbf{ID Range} & \textbf{Families} & \textbf{Cases (D / S1 / A1)} & \textbf{Held-Out Rules} & \textbf{SHA-256} \\
+\midrule
+Pilot Fixtures & Apr & $<1000$ & --- & 15 (5 / 5 / 5) & No & --- \\
+Train (Full / Low-Data) & Jan--Mar & 1000--4999 & --- & \textbf{72 (24/24/24)} / \textbf{24 (8/8/8)} & No (core only) & \texttt{e9d20614} \\
+Development (Dev) & May & 5000--5999 & 12 & 36 (12 / 12 / 12) & Yes (all 3) & \texttt{2a316c4c} \\
+Sealed Test (Locked) & Jul--Nov & 6000--8999 & 60 & 180 (60 / 60 / 60) & Yes (all 3) & \texttt{f283217d} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =============================================================================
+\section{Simulated Expert Validation and Pre-Training Headroom}
+\label{app:validation}
+% =============================================================================
+
+Tables~\ref{tab:validation} and \ref{tab:dev-diag} report our factorial validation of the simulated GPT-5.4 buyer and pre-training headroom diagnostics on the 36 unseen Dev cases.
+
+\begin{table}[h]
+\centering
+\caption{Live GPT-5.4 Expert Validation Gate across Delivery (\texttt{D}, 5 conditions) and Supplier (\texttt{S1}) / Approval (\texttt{A1}) under \texttt{general\_onboarding}. Credible = passed grading and pre-commitment evidence checks with 0 leaks.}
+\label{tab:validation}
+\setlength{\tabcolsep}{4.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Workflow} & \textbf{Expert Condition} & \textbf{Pass} & \textbf{Evidence} & \textbf{Credible} & \textbf{Leak-Free} & \textbf{Spend} \\
+\midrule
+Delivery (\texttt{D}) & Legacy baseline (no reasoning or brief) & 2/5 & 0/5 & 0/5 & 5/5 & \$0.24 \\
+Delivery (\texttt{D}) & Upgraded harness, standard policy, no brief & 5/5 & 4/5 & 4/5 & 5/5 & \$1.32 \\
+Delivery (\texttt{D}) & Upgraded harness, standard policy + brief & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$1.35 \\
+Delivery (\texttt{D}) & Upgraded harness, general policy, no brief & 3/5 & 3/5 & 2/5 & 5/5 & \$1.32 \\
+Delivery (\texttt{D}) & Upgraded harness, general policy + brief & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$1.28 \\
+\midrule
+Supplier (\texttt{S1}) & Upgraded harness, general policy + brief & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$0.97 \\
+Approval (\texttt{A1}) & Upgraded harness, general policy + brief & 5/5 & 5/5 & \textbf{5/5} & 5/5 & \$0.50 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Pre-training headroom diagnostics on the 36 unseen Dev cases. Direct-note evaluates \texttt{qwen/qwen3.5-9b} (\$0.0127, 0 malformed JSON); zero-shot evaluates untrained \texttt{Qwen/Qwen3.5-4B} in the browser simulator (6 cases, max 20 steps).}
+\label{tab:dev-diag}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+\textbf{Diagnostic} & \textbf{Condition} & \textbf{Delivery} & \textbf{Supplier} & \textbf{Approval} & \textbf{Overall} & \textbf{Valid UI/JSON} \\
+\midrule
+Direct-Note (9B, 36 Dev) & Arm A (No note) & 4/12 (sw 1/4) & 4/12 (sw 0/4) & 10/12 (sw 3/4) & 18/36 (50.0\%) & 36/36 \\
+Direct-Note (9B, 36 Dev) & Arm B (Guessed) & 3/12 (sw 1/4) & 2/12 (sw 0/4) & 6/12 (sw 2/4) & 11/36 (30.6\%) & 36/36 \\
+Direct-Note (9B, 36 Dev) & Arm C (QUILL note) & \textbf{7/12} (sw 2/4) & \textbf{10/12} (sw 2/4) & \textbf{12/12} (sw 4/4) & \textbf{29/36 (80.6\%)} & 36/36 \\
+\midrule
+Browser Sim (4B, 6 Dev) & Untrained base model & 0/2 & 0/2 & 0/2 & 0/6 (0.0\%) & 114/120 (95\%) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =============================================================================
+\section{Formal Questioning Policy Definitions and Detailed Breakdowns}
+\label{app:policies}
+% =============================================================================
+
+At each eligible step $t$, let $C_{<t}$ denote the bounded causal public prefix, $a_t$ the revealed action, $\mathcal{H}_t$ up to $M \le 3$ plausible decision rules, $\mathcal{V}_t$ three single-factor counterfactuals, $\mathcal{Q}_t$ the shared menu of up to 4 candidate probes, and $k \in \{0,1,2\}$ prior questions asked in the episode. All four policies enforce decision criticality $\ge 0.5$, at most 2 investigation probes ($\le 1$ per investigation subgoal), and token-Jaccard deduplication ($< 0.72$):
+\begin{align*}
+    S_{\text{hyp}}(q) &= \frac{1}{\binom{|\mathcal{H}_t|}{2}} \sum_{1 \le i < j \le |\mathcal{H}_t|} \mathbb{I}[\hat{y}(q \mid h_i) \neq \hat{y}(q \mid h_j)] \cdot \mathbb{I}[\exists\, v \in \mathcal{V}_t : \hat{a}(v \mid h_i) \neq \hat{a}(v \mid h_j)], \quad \theta_{\text{hyp}}(k) = 0.45 + 0.15k, \\
+    S_{\text{unc}}(t) &= 0.5\big(1 - \hat{P}(a_t \mid C_{<t})\big) + 0.5\big(1 - \text{conf}(\hat{h}_t)\big), \quad \theta_{\text{unc}}(k) = 0.30 + 0.05k \text{ (calibrated on 3 train traces)}, \\
+    S_{\text{exp}}(t) &= (\text{consequence}_t + \text{novice\_miss}_t) / 4 \in \{0, 0.25, 0.5, 0.75, 1\}, \quad \theta_{\text{exp}}(k) = 0.50 + 0.15k, \\
+    S_{\text{xfr}}(q) &= \text{Expected workflow-weighted vote-share disagreement reduction over training-only practice bank}, \quad \theta_{\text{xfr}}(k) = 0.15 + 0.10k.
+\end{align*}
+
+Tables~\ref{tab:study1-avail}, \ref{tab:study2-diag}, and \ref{tab:study2-slices} provide per-availability breakdowns for Study~1, question diagnostics and pairwise asked-step Jaccard overlaps for Study~2, and Study~2 per-role/per-availability performance.
+
+\begin{table}[h]
+\centering
+\caption{Study~1 per-availability accuracy on the locked 60-family Sealed Test (Sparse-Note 24 demos Seed~42 vs.\ 72 demos 2-seed mean). QUILL outperforms both Clicks-Only and Guessed on held-out \texttt{inferable} and \texttt{expert\_dependent} slices at both scales.}
+\label{tab:study1-avail}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lc|ccc|ccc@{}}
+\toprule
+ & & \multicolumn{3}{c|}{\textbf{Study 1a: 24 Demos (Seed 42)}} & \multicolumn{3}{c}{\textbf{Study 1b: 72 Demos (2 Seeds)}} \\
+\textbf{Rule Availability Slice} & \textbf{Families} & \textbf{Clicks} & \textbf{Guessed} & \textbf{QUILL} & \textbf{Clicks} & \textbf{Guessed} & \textbf{QUILL} \\
+\midrule
+Documented (held-out delegate) & 5 & 80.0\% & \textbf{100.0\%} & 86.7\% & 80.0\% & \textbf{90.0\%} & 70.0\% \\
+Inferable (setup fees / drops / amend.) & 15 & 60.0\% & 53.3\% & \textbf{73.3\%} & 72.2\% & 61.1\% & \textbf{78.9\%} \\
+Ambiguous (competing core rules) & 20 & \textbf{91.7\%} & 80.0\% & \textbf{91.7\%} & 91.7\% & 85.8\% & \textbf{92.5\%} \\
+Expert-dependent (expiring resv.) & 5 & 33.3\% & 20.0\% & \textbf{46.7\%} & 33.3\% & 30.0\% & \textbf{36.7\%} \\
+Underdetermined (clarify holds) & 15 & \textbf{88.9\%} & 73.3\% & \textbf{88.9\%} & \textbf{95.6\%} & 73.3\% & 78.9\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Study~2 question-selection diagnostics and pairwise asked-step Jaccard overlap across the 24 frozen demos (337 identical pre-click steps per policy, 0 leaks, 0 diagnostic flags).}
+\label{tab:study2-diag}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccc|cccc@{}}
+\toprule
+ & & & & & \multicolumn{4}{c}{\textbf{Pairwise Asked-Step Jaccard (Shared Steps)}} \\
+\textbf{Study~2 Policy} & \textbf{Qs (per task)} & \textbf{Browse / Decide} & \textbf{Spend} & \textbf{Leaks} & \textbf{Rule Pairs} & \textbf{Unc.} & \textbf{CDM} & \textbf{Transfer} \\
+\midrule
+Rule Pairs (Study~1) & 72 (3.00) & 48 / 24 & \$0.00* & 0 & 1.000 (72) & 0.374 (34) & 0.323 (30) & 0.112 (11) \\
+Uncertainty (cal.) & 53 (2.21) & 37 / 16 & \$6.56 & 0 & 0.374 (34) & 1.000 (53) & 0.209 (18) & 0.154 (12) \\
+Expertise (CDM) & 51 (2.13) & 33 / 18 & \$7.25 & 0 & 0.323 (30) & 0.209 (18) & 1.000 (51) & 0.048 (4) \\
+Transfer (EDR) & 37 (1.54) & 33 / 4 & \$8.33 & 0 & 0.112 (11) & 0.154 (12) & 0.048 (4) & 1.000 (37) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Study~2 accuracy by variant role and availability slice on the locked 60-family Sealed Test (2 seeds = 360 cases/policy; 1,440 episodes).}
+\label{tab:study2-slices}
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lccc|ccccc@{}}
+\toprule
+\textbf{Study~2 Policy} & \textbf{Anchor} & \textbf{Switch} & \textbf{Stay} & \textbf{Doc.} & \textbf{Infer.} & \textbf{Ambig.} & \textbf{Exp.-Dep.} & \textbf{Underdet.} \\
+\midrule
+Uncertainty & \textbf{80.8\%} & 53.3\% & \textbf{86.7\%} & \textbf{66.7\%} & \textbf{74.4\%} & \textbf{85.8\%} & 26.7\% & \textbf{74.4\%} \\
+Transfer & 76.7\% & 54.2\% & 72.5\% & 53.3\% & 71.1\% & 79.2\% & 23.3\% & 68.9\% \\
+Expertise (CDM) & 66.7\% & 51.7\% & 64.2\% & 20.0\% & 54.4\% & 76.7\% & 16.7\% & \textbf{74.4\%} \\
+Rule Pairs (Study~1) & 60.0\% & \textbf{57.5\%} & 63.3\% & 46.7\% & 45.6\% & 78.3\% & \textbf{33.3\%} & 64.4\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% =============================================================================
+\section{Hyperparameters and Compute Ledger}
+\label{app:compute}
+% =============================================================================
+
+Tables~\ref{tab:hparams} and \ref{tab:compute} summarize all matched LoRA hyperparameters and total OpenRouter and Tinker compute usage.
+
+\begin{table}[h]
+\centering
+\caption{Matched Tinker LoRA SFT configurations across Study~1a, 1b, 1c, and Study~2. Within each study, all arms and policies share identical hyperparameters, templates, and test decoding.}
 \label{tab:hparams}
 \setlength{\tabcolsep}{4pt}
 \resizebox{\textwidth}{!}{%
@@ -460,33 +456,33 @@ Table~\ref{tab:hparams} summarizes the matched Tinker LoRA SFT hyperparameters a
 \midrule
 Base Model / LoRA & \multicolumn{4}{c}{\texttt{Qwen/Qwen3.5-4B} (65K ctx), Rank 16 (Attn, MLP, Unembed), AdamW ($\text{wd}=0.01$, clip $1.0$)} \\
 LR Schedule / Batch & \multicolumn{4}{c}{Cosine ($\text{lr}=2\times 10^{-4}$, 5\% warmup, $0.1\times$ floor), batch size 8, \texttt{per\_token} loss} \\
-Demos / Examples & 24 / 337 (72 ann.) & 72 / 1,023 (216 ann.) & 72 / 1,023 (1,023 notes) & 24 / 337 (37--72 ann.) \\
+Demos / Examples & 24 / 337 (72 notes) & 72 / 1,023 (216 notes) & 72 / 1,023 (1,023 notes) & 24 / 337 (37--72 notes) \\
 Epochs / Steps / Weight & 3 ep / 129 steps / $3\times$ sel. & 2 ep / 256 steps / $1\times$ & 2 ep / 256 steps / $1\times$ & 2 ep / 86 steps / $1\times$ \\
 Seeds / Fits / Tokens & \{42, 137\} / 6 / 17.3M & \{42, 137\} / 6 / 35.4M & \{42, 137\} / 4* / 23.7M & \{42, 137\} / 8 / 15.4M \\
 Prompt Prefix & \multicolumn{4}{c}{Qwen3.5 ChatML with zero-weight \texttt{<think>\textbackslash n\textbackslash n</think>\textbackslash n\textbackslash n} prefix (0 leaks)} \\
-Locked Test Decoding & \multicolumn{4}{c}{Symmetric greedy free-decode ($T=0$, \texttt{--no-prefill}, max 40 steps, max 180 tok/step)} \\
+Locked Test Decoding & \multicolumn{4}{c}{Symmetric greedy free-decode ($T=0$, no prefill, max 40 steps, max 180 tok/step)} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-\subsection{Study 2 Per-Role and Per-Availability Breakdown}
-Table~\ref{tab:study2-slices} complements Table~\ref{tab:study2-main} with the full variant-role and availability-slice breakdown across all 1,440 locked Sealed Test episodes (360 cases per policy).
-
 \begin{table}[h]
 \centering
-\caption{Study~2 accuracy by variant role and availability slice on the locked 60-family Sealed Test split (2 seeds = 360 cases/policy; \texttt{Study2/stage4-sealed-test-24t-sparse/study2-evaluation-report.json}).}
-\label{tab:study2-slices}
-\setlength{\tabcolsep}{3.5pt}
+\caption{Complete OpenRouter API spend and Tinker \texttt{Qwen/Qwen3.5-4B} training token ledger across all live stages.}
+\label{tab:compute}
+\setlength{\tabcolsep}{4.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{@{}lccc|ccccc@{}}
+\begin{tabular}{@{}llcc@{}}
 \toprule
-\textbf{Study~2 Policy} & \textbf{Anchor} & \textbf{Switch} & \textbf{Stay} & \textbf{Doc.} & \textbf{Infer.} & \textbf{Ambig.} & \textbf{Exp.-Dep.} & \textbf{Underdet.} \\
+\textbf{Stage} & \textbf{Scope} & \textbf{OpenRouter (USD)} & \textbf{Tinker Training Tokens} \\
 \midrule
-\texttt{uncertainty} & \textbf{80.8\%} & 53.3\% & \textbf{86.7\%} & \textbf{66.7\%} & \textbf{74.4\%} & \textbf{85.8\%} & 26.7\% & \textbf{74.4\%} \\
-\texttt{transfer} & 76.7\% & 54.2\% & 72.5\% & 53.3\% & 71.1\% & 79.2\% & 23.3\% & 68.9\% \\
-\texttt{expertise} (CDM) & 66.7\% & 51.7\% & 64.2\% & 20.0\% & 54.4\% & 76.7\% & 16.7\% & \textbf{74.4\%} \\
-\texttt{hypothesis\_discrimination} & 60.0\% & \textbf{57.5\%} & 63.3\% & 46.7\% & 45.6\% & 78.3\% & \textbf{33.3\%} & 64.4\% \\
+Study~1 Demos & 72 balanced passing GPT-5.4 demos (24/workflow) & \$12.05 & --- \\
+Study~1 Interviews & 72 traces, QUILL Observer + matched A/B/C export & \$10.85 & --- \\
+Study~1a / 1b / 1c Training & 6 fits (24t) + 6 fits (72t) + 4 fits (72t Dense-CoT) & --- & 76,431,072 \\
+Study~2 Calibration + Interviews & 3-trace pilot (\$2.98) + 24 traces $\times$ 3 policies (\$22.14) & \$25.12 & --- \\
+Study~2 Training & 8 fits (4 policies $\times$ 2 seeds, 24t Sparse) & --- & 15,409,172 \\
+\midrule
+\textbf{Total} & \textbf{24 LoRA fits; 4,140+ locked test episodes} & \textbf{\$48.02} & \textbf{91,840,244} \\
 \bottomrule
 \end{tabular}%
 }
