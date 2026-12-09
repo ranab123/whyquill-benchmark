@@ -1,0 +1,10 @@
+case,condition,model,raw,formatted,raw_distinction,formatted_distinction,cost,comment
+S1,B,,,,,,,
+S1,B_archive,,,,,,,
+S1,C,,,,,,,
+A1,B,,,,,,,
+A1,B_archive,,,,,,,
+A1,C,,,,,,,
+D2,B,,,,,,,
+D2,B_archive,,,,,,,
+D2,C,,,,,,,

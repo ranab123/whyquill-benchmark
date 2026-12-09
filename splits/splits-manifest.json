@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "2.0",
+  "createdAt": "2026-12-09T08:03:04.877Z",
+  "policyMode": "general",
+  "counts": {
+    "trainCases": 72,
+    "devFamilies": 12,
+    "devCases": 36,
+    "sealedFamilies": 60,
+    "sealedCases": 180
+  },
+  "hashes": {
+    "trainPublicHash": "e9d20614b5f15b11",
+    "devPublicHash": "2a316c4cae8f2070",
+    "sealedPublicHash": "f283217d7a837027"
+  },
+  "files": {
+    "public": [
+      "train-public.jsonl",
+      "dev-public.jsonl",
+      "sealed-test-public.jsonl"
+    ],
+    "evaluatorOnly": [
+      "train-evaluator.jsonl",
+      "dev-evaluator.jsonl",
+      "sealed-test-evaluator.jsonl"
+    ]
+  }
+}

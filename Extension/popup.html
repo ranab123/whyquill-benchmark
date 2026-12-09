@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>QUILL</title>
+  <style>
+    :root {
+      --blue: #0038FF;
+      --blue-dark: #002AD1;
+      --bg: #FFFFFF;
+      --stone: #F4F5F8;
+      --stone-deep: #EAECEF;
+      --dark: #0F1116;
+      --ink: #0E1015;
+      --muted: #5A606E;
+      --hairline: rgba(14, 16, 21, 0.09);
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      width: 344px;
+      font: 13px/1.45 var(--sans);
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+    header {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .wordmark {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 0.9;
+      color: var(--blue);
+    }
+    main { padding: 14px 16px 16px; }
+    .block {
+      background: var(--stone);
+      border-radius: 2px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font: 600 10px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 11px 0 5px;
+    }
+    label:first-child { margin-top: 0; }
+    input[type="text"], input[type="password"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid rgba(14, 16, 21, 0.14);
+      border-radius: 2px;
+      background-color: var(--bg);
+      font: 500 12.5px/1.3 var(--sans);
+      color: var(--ink);
+      transition: border-color 0.15s ease;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 32px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.25 4.25L6 8l3.75-3.75' fill='none' stroke='%230E1015' stroke-width='1.9' stroke-linecap='square'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+    select + input[type="text"] { margin-top: 6px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--blue);
+    }
+    .btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 13px;
+      border-radius: 2px;
+      font: 600 13px/1 var(--sans);
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      border: 1px solid var(--hairline);
+      background: var(--bg);
+      color: var(--ink);
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn .arr {
+      font-family: var(--mono);
+      font-size: 13px;
+      transition: transform 0.15s ease;
+    }
+    .btn:hover { background: var(--stone); }
+    .btn:hover .arr { transform: translateX(2px); }
+    .btn.primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+      padding: 12px 14px;
+    }
+    .btn.primary:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+    .btn.danger {
+      background: #E11D48;
+      color: #FFFFFF;
+      border-color: #E11D48;
+    }
+    .btn.danger:hover { background: #BE123C; border-color: #BE123C; }
+    .btn.dark {
+      margin-top: 8px;
+      padding: 10px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--dark);
+      color: #FFFFFF;
+      border-color: var(--dark);
+    }
+    .btn.dark:hover { background: #202532; border-color: #202532; }
+    .btn.center { justify-content: center; gap: 6px; margin-top: 8px; padding: 9px 12px; }
+    .key-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+    .key-actions .btn { margin-top: 0; padding: 8px 10px; font-size: 12px; justify-content: center; }
+    .key-test-msg { font: 500 11px/1.35 var(--mono); margin-top: 7px; color: #E11D48; }
+    .key-test-msg:empty { margin-top: 0; }
+    .key-test-msg.ok { color: #059669; }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 9px;
+      border-top: 1px solid var(--hairline);
+    }
+    .check-row input { margin: 0; accent-color: var(--blue); cursor: pointer; }
+    .check-row label {
+      margin: 0;
+      font: 500 12px/1.2 var(--sans);
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+    .status-box {
+      background: var(--dark);
+      color: #FFFFFF;
+      border-radius: 2px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .status-kicker {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font: 600 10px/1 var(--mono);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #9BB8FF;
+      margin-bottom: 6px;
+    }
+    .rec-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #F43F5E;
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.28);
+    }
+    .rec-dot.paused { background: #F59E0B; box-shadow: none; }
+    .status-box strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 3px;
+    }
+    .status-meta { font: 500 11px/1.3 var(--mono); color: #A0A7B4; }
+    .divider {
+      height: 1px;
+      background: var(--hairline);
+      margin: 12px 0 8px;
+    }
+    details {
+      border: 1px solid var(--hairline);
+      border-radius: 2px;
+      background: var(--bg);
+    }
+    details.missing {
+      border-color: rgba(225, 29, 72, 0.35);
+    }
+    summary {
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      font: 500 12px/1 var(--sans);
+      color: var(--muted);
+      user-select: none;
+      list-style: none;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover { color: var(--ink); background: var(--stone); }
+    .sum-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sum-chev {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 12 12'%3E%3Cpath d='M2.25 4.25L6 8l3.75-3.75' fill='none' stroke='%230E1015' stroke-width='1.9' stroke-linecap='square'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      transition: transform 0.15s ease;
+    }
+    details[open] .sum-chev { transform: rotate(180deg); }
+    .key-flag {
+      font: 600 9.5px/1 var(--mono);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 6px;
+      border-radius: 1px;
+      background: rgba(225, 29, 72, 0.12);
+      color: #E11D48;
+    }
+    .key-flag.saved {
+      background: transparent;
+      color: var(--muted);
+      padding: 0;
+    }
+    .key-body {
+      padding: 10px 12px 12px;
+      border-top: 1px solid var(--hairline);
+      background: var(--stone);
+    }
+    .msg {
+      font: 500 11px/1.4 var(--mono);
+      color: #E11D48;
+      margin-top: 8px;
+    }
+    .msg:empty { margin-top: 0; }
+    .msg.ok { color: #059669; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 class="wordmark">QUILL</h1>
+  </header>
+
+  <main>
+    <div id="active-panel" hidden>
+      <div class="status-box">
+        <div class="status-kicker">
+          <span class="rec-dot" id="rec-dot"></span>
+          <span id="rec-status-label">RECORDING</span>
+        </div>
+        <strong id="active-title">Recording...</strong>
+        <div class="status-meta" id="active-meta">00 STEPS · 0/3 Q</div>
+      </div>
+      <div class="row">
+        <button id="btn-pause" class="btn center" style="margin-top:0">Pause</button>
+        <button id="btn-stop" class="btn danger"><span>Stop &amp; Review</span><span class="arr">&rarr;</span></button>
+      </div>
+    </div>
+
+    <div id="setup-panel">
+      <div class="block">
+        <label for="task-select">Task</label>
+        <select id="task-select">
+          <option value="__new__">Create new task</option>
+        </select>
+        <input id="task-title" type="text" placeholder="Task title (e.g., Vendor quote review)" />
+
+        <label for="interview-mode">When to Ask</label>
+        <select id="interview-mode">
+          <option value="live">While I work (live)</option>
+          <option value="replay">After I stop (at end)</option>
+        </select>
+
+        <label for="policy-id">Policy</label>
+        <select id="policy-id">
+          <option value="hypothesis_discrimination">Hypothesis Discrimination (competing rules)</option>
+          <option value="uncertainty">Uncertainty (hardest to predict)</option>
+          <option value="expertise">Expertise (high-stakes judgment)</option>
+        </select>
+
+        <div class="check-row">
+          <input type="checkbox" id="follow-child-tabs" />
+          <label for="follow-child-tabs">Follow tabs opened from this tab</label>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn primary">
+        <span>Start Recording This Tab</span>
+        <span class="arr">&rarr;</span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <details id="key-panel">
+      <summary>
+        <span>Interviewer API Key</span>
+        <span class="sum-right">
+          <span id="key-flag" class="key-flag">REQUIRED</span>
+          <span class="sum-chev"></span>
+        </span>
+      </summary>
+      <div class="key-body">
+        <label for="provider">Provider</label>
+        <select id="provider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="gemini">Google (Gemini)</option>
+          <option value="openai">OpenAI</option>
+          <option value="openrouter">OpenRouter</option>
+        </select>
+        <label for="model">Model</label>
+        <input id="model" type="text" placeholder="claude-sonnet-4-5" />
+        <label for="api-key">API Key</label>
+        <input id="api-key" type="password" placeholder="sk-ant-..." />
+        <div class="key-actions">
+          <button id="btn-test-key" type="button" class="btn">Test Key</button>
+          <button id="btn-save-settings" type="button" class="btn">Save Key</button>
+        </div>
+        <div id="key-test-msg" class="key-test-msg"></div>
+      </div>
+    </details>
+
+    <button id="btn-library" class="btn dark">
+      <span>Trace Library &amp; Studio</span>
+      <span class="arr">&#8599;</span>
+    </button>
+
+    <div id="msg" class="msg"></div>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

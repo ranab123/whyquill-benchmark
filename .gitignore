@@ -1,0 +1,47 @@
+# OS & Editor artifacts
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Secrets & local environment files (never commit keys)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies & virtual environments
+node_modules/
+Training/.venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local SQLite databases & logs
+*.sqlite
+*.sqlite-*
+*.log
+
+# Nested separate git repository (deployed independently at https://www.whyquill.com/)
+Website/
+
+# Historical local archives & large media (>100MB video)
+Archive/
+
+# Heavy local session recordings, screenshots, and pilot run dumps (preserved locally, not pushed)
+Alder/sessions/
+Alder/Training/
+Alder/Example replay/
+Observer/pilot-runs/
+Training/pilot-*/
+Training/dress-rehearsal-*/
+Training/dev-v2-zeroshot-*/
+Training/unseen-dev-*/
+Extension/dist/
+
+# Large Study 1 & Study 2 raw recordings, Tinker JSONLs, and machine-path manifests
+# (Sanitized, reproducible statistical reports are committed cleanly under results/)
+Study1/
+Study2/
+Paper/overleaf-bundle.zip
