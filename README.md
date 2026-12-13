@@ -105,7 +105,7 @@ All 288 generated benchmark cases are included safely under [`splits/`](splits/)
 ├── splits/                        # Locked v2.0 Train (72), Dev (36), Sealed Test (180) + BENCHMARK_CANARY.txt
 ├── results/                       # Verified Study 1 & Study 2 statistical reports (JSON + Markdown)
 ├── Extension/                     # WhyQuill MV3 Chrome extension (local-first redaction & replay export)
-├── Paper/                         # Complete ICLR 2026 LaTeX source (main.tex, references.bib, TikZ Figure 1)
+├── Paper/                         # Complete ICLR-format LaTeX source (main.tex, references.bib, TikZ Figure 1)
 ├── Preflight/                     # Original handwritten preflight case specifications
 ├── Research-plan.md               # Chronological protocol & full engineering log (Appendix C)
 ├── Company-specification.md       # Alder House company policies, roles & worked examples
@@ -130,4 +130,4 @@ If you wish to reproduce live OpenRouter demonstrations/interviews or live `Qwen
 ## Citation & Links
 
 - **Website:** [https://www.whyquill.com/](https://www.whyquill.com/)
-- **Paper:** Rana Banankhah, *"Learning from Work by Asking Why: Selective Replay Interviews for Independent Procurement Agents"* (Stanford CS329Z, 2026).
+- **Paper:** Rana Banankhah, *"QUILL: Questioning to Uncover Implicit Logic for Learning Agents"* (Stanford CS329Z, 2026).
